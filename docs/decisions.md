@@ -25,3 +25,17 @@ would not behave the same for arrays and constraints.
 All queries must complete in the service layer, so accidental lazy loading fails visibly
 instead of adding hidden queries.
 **Cost:** services must fetch everything the response needs.
+
+## 5. The database enforces review state
+
+A CHECK constraint ties `review_status` to `final_classification`: accepted means equal to the
+recommendation, modified means different from it, and pending or rejected means none. A bug in
+the service, or a manual SQL update, cannot leave a contradictory record.
+**Cost:** the rule exists in SQL as well as Java, and allowed enum values are listed in both.
+Tests insert every enum constant to catch any drift.
+
+## 6. Samples and reasons are PostgreSQL arrays
+
+They are only ever read together with their column, so separate tables would add joins for
+nothing.
+**Cost:** this ties the schema to PostgreSQL and makes searching inside samples awkward.
