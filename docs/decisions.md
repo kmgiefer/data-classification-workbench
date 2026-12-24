@@ -52,3 +52,24 @@ Types are found by elimination over all rows, not a sample, so a stated type is 
 the data. Values that only look numeric stay text: ZIP code `02134` and phone `+15551234567`.
 Slashed dates are read as US month/day/year.
 **Cost:** a single typo turns a numeric column into text, and day-first dates are not recognized.
+
+## 9. Classification uses fixed rules, not a model
+
+Each rule looks at a column's name or the format of its values. The same input always gives the
+same answer, and every recommendation lists its reasons, so a person can judge it.
+**Cost:** it only knows the phrases and formats we list, which are English and mostly US-based.
+A name can also mislead: `email_sent_at` is recommended as contact information.
+
+## 10. Agreeing evidence raises the score
+
+The strongest name rule *n* and value rule *v* combine as `1 − (1 − n)(1 − v)`, so two signals
+beat either one alone. Below 0.50 the answer is General. When scores tie, the more sensitive
+classification wins.
+**Cost:** the score measures rule strength and is not a probability. Rule strengths (0.60, 0.75,
+0.90) are judgments, not measurements.
+
+## 11. The engine does not depend on CSV ingestion
+
+It takes a name, a yes/no flag and some values, and does not know about files or inferred types.
+It can be tested without either, and could classify columns from another source later.
+**Cost:** the dataset module has to translate between the two.
