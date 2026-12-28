@@ -3,12 +3,19 @@ import { describeStrength } from '../../components/classification'
 import { ClassificationBadge } from '../../components/ClassificationBadge'
 import { formatNumber } from '../../components/format'
 import styles from './ColumnTable.module.css'
+import { ReviewControls } from './ReviewControls'
 
-export function ColumnTable({ columns, rowCount }: { columns: DatasetColumn[]; rowCount: number }) {
+interface Props {
+  columns: DatasetColumn[]
+  rowCount: number
+  onColumnChange: (column: DatasetColumn) => void
+}
+
+export function ColumnTable({ columns, rowCount, onColumnChange }: Props) {
   return (
     <div className="table-scroll">
       <table>
-        <caption className="visually-hidden">Columns and recommended classifications</caption>
+        <caption className="visually-hidden">Columns, recommended classifications and review decisions</caption>
         <thead>
           <tr>
             <th scope="col">Column</th>
@@ -16,11 +23,17 @@ export function ColumnTable({ columns, rowCount }: { columns: DatasetColumn[]; r
             <th scope="col">Missing</th>
             <th scope="col">Sample values</th>
             <th scope="col">Recommended classification</th>
+            <th scope="col">Review</th>
           </tr>
         </thead>
         <tbody>
           {columns.map((column) => (
-            <ColumnRow key={column.id} column={column} rowCount={rowCount} />
+            <ColumnRow
+              key={column.id}
+              column={column}
+              rowCount={rowCount}
+              onColumnChange={onColumnChange}
+            />
           ))}
         </tbody>
       </table>
@@ -28,7 +41,13 @@ export function ColumnTable({ columns, rowCount }: { columns: DatasetColumn[]; r
   )
 }
 
-function ColumnRow({ column, rowCount }: { column: DatasetColumn; rowCount: number }) {
+interface RowProps {
+  column: DatasetColumn
+  rowCount: number
+  onColumnChange: (column: DatasetColumn) => void
+}
+
+function ColumnRow({ column, rowCount, onColumnChange }: RowProps) {
   const { classification, score, reasons } = column.recommendation
   const strength = describeStrength(score)
 
@@ -60,6 +79,9 @@ function ColumnRow({ column, rowCount }: { column: DatasetColumn; rowCount: numb
             <li key={reason}>{reason}</li>
           ))}
         </ul>
+      </td>
+      <td>
+        <ReviewControls column={column} onReviewed={onColumnChange} />
       </td>
     </tr>
   )

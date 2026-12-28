@@ -1,0 +1,46 @@
+.controls {
+  min-width: 20rem;
+}
+
+.status {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+
+.status[data-status='PENDING'] {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.4rem;
+}
+
+.actions button,
+.actions select {
+  padding: 0.25rem 0.6rem;
+  font-size: 0.875rem;
+}
+
+.actions select {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.actions button[aria-pressed='true'],
+.actions select[data-active='true'] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.actions option {
+  background: var(--surface);
+  color: var(--text);
+}

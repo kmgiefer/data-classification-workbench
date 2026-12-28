@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { getDataset } from '../../api/datasets'
+import type { DatasetColumn } from '../../api/types'
 import { Button } from '../../components/Button'
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { formatBytes, formatCount, formatDate } from '../../components/format'
@@ -13,6 +14,13 @@ import { SchemaStrip } from './SchemaStrip'
 export function DatasetPage() {
   const { id = '' } = useParams()
   const dataset = useAsync(useCallback((signal: AbortSignal) => getDataset(id, signal), [id]))
+
+  function replaceColumn(changed: DatasetColumn) {
+    dataset.update((data) => ({
+      ...data,
+      columns: data.columns.map((column) => (column.id === changed.id ? changed : column)),
+    }))
+  }
 
   return (
     <>
@@ -47,7 +55,11 @@ export function DatasetPage() {
             </p>
           </header>
           <SchemaStrip columns={dataset.data.columns} />
-          <ColumnTable columns={dataset.data.columns} rowCount={dataset.data.rowCount} />
+          <ColumnTable
+            columns={dataset.data.columns}
+            rowCount={dataset.data.rowCount}
+            onColumnChange={replaceColumn}
+          />
         </>
       )}
     </>

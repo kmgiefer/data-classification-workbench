@@ -21,3 +21,8 @@
   padding: 0;
   list-style: none;
 }
+
+.progress {
+  margin-left: auto;
+  color: var(--text-muted);
+}

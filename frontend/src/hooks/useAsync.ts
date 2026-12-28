@@ -7,6 +7,12 @@ type Result<T> =
   | { status: 'ready'; data: T }
   | { status: 'error'; error: ApiError }
 
+interface Actions<T> {
+  reload: () => void
+  /** Changes the loaded data in place, for example after saving part of it. */
+  update: (change: (data: T) => T) => void
+}
+
 type Load<T> = (signal: AbortSignal) => Promise<T>
 
 /**
@@ -14,7 +20,7 @@ type Load<T> = (signal: AbortSignal) => Promise<T>
  * stable with useCallback. A result counts only for the request that produced it: a slow, older
  * response can never replace a newer one.
  */
-export function useAsync<T>(load: Load<T>): Result<T> & { reload: () => void } {
+export function useAsync<T>(load: Load<T>): Result<T> & Actions<T> {
   const [attempt, setAttempt] = useState(0)
   const [settled, setSettled] = useState<{
     load: Load<T>
@@ -37,8 +43,17 @@ export function useAsync<T>(load: Load<T>): Result<T> & { reload: () => void } {
   }, [load, attempt])
 
   const reload = useCallback(() => setAttempt((previous) => previous + 1), [])
+  const update = useCallback(
+    (change: (data: T) => T) =>
+      setSettled((previous) =>
+        previous?.result.status === 'ready'
+          ? { ...previous, result: { status: 'ready', data: change(previous.result.data) } }
+          : previous,
+      ),
+    [],
+  )
   const isCurrent = settled?.load === load && settled.attempt === attempt
-  return { ...(isCurrent ? settled.result : { status: 'loading' }), reload }
+  return { ...(isCurrent ? settled.result : { status: 'loading' }), reload, update }
 }
 
 export function toApiError(error: unknown): ApiError {

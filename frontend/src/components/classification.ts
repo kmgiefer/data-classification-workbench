@@ -9,6 +9,8 @@ export const CLASSIFICATION_LABELS: Record<Classification, string> = {
   GENERAL: 'General',
 }
 
+export const CLASSIFICATIONS = Object.keys(CLASSIFICATION_LABELS) as Classification[]
+
 /** Describes a rule score in words. The cut-offs match the strengths used by the backend rules. */
 export function describeStrength(score: number | null): string | null {
   if (score === null) {
