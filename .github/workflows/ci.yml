@@ -47,3 +47,13 @@ jobs:
       - run: npm test
       # Also checks types.
       - run: npm run build
+
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose up --build --detach --wait --wait-timeout 180
+      - run: scripts/smoke-test.sh
+      - if: failure()
+        run: docker compose logs
