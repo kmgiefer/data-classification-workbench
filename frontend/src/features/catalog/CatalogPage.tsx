@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react'
-import { useNavigate } from 'react-router'
 
 import { listDatasets } from '../../api/datasets'
 import { listTags } from '../../api/tags'
@@ -11,6 +10,7 @@ import { Field } from '../../components/Field'
 import { formatCount } from '../../components/format'
 import { RetryButton } from '../../components/RetryButton'
 import { useAsync } from '../../hooks/useAsync'
+import { useNavigateFromHere } from '../../hooks/useNavigateFromHere'
 import { UploadDialog } from '../upload/UploadDialog'
 import styles from './CatalogPage.module.css'
 import { DatasetTable } from './DatasetTable'
@@ -29,7 +29,7 @@ export function CatalogPage() {
   const tags = useAsync(listTags)
   const [uploading, setUploading] = useState(false)
   const [searchBoxKey, setSearchBoxKey] = useState(0)
-  const navigate = useNavigate()
+  const navigate = useNavigateFromHere()
 
   // While a new search loads, the previous results stay visible, so the page does not flicker.
   // Previous empty results do not: their message would describe the wrong search.

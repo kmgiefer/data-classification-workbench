@@ -1,6 +1,6 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
-import { describe, expect, it, vi } from 'vitest'
+import { act, fireEvent, render, screen, within } from '@testing-library/react'
+import { MemoryRouter, useNavigate } from 'react-router'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { column, dataset, jsonResponse } from '../test/fixtures'
 import { App } from './App'
@@ -8,7 +8,7 @@ import { App } from './App'
 const emptyPage = { items: [], page: 0, size: 20, totalItems: 0, totalPages: 0 }
 
 /** Answers each "METHOD path" with a fixed response. */
-function serve(routes: Record<string, () => Response>) {
+function serve(routes: Record<string, () => Response | Promise<Response>>) {
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
     routes[`${init?.method ?? 'GET'} ${path}`](),
   )
@@ -16,13 +16,25 @@ function serve(routes: Record<string, () => Response>) {
 
 function open(path: string) {
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter initialEntries={['/tags', path]}>
       <App />
+      <BrowserBack />
     </MemoryRouter>,
   )
 }
 
+/** Stands in for the browser's own Back button. */
+function BrowserBack() {
+  const navigate = useNavigate()
+  return <button onClick={() => navigate(-1)}>Browser back</button>
+}
+const goBack = () => fireEvent.click(screen.getByRole('button', { name: 'Browser back', hidden: true }))
+
 describe('App', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
   it('goes from an empty catalog through upload to the new dataset', async () => {
     serve({
       'GET /api/datasets': () => jsonResponse(emptyPage),
@@ -146,6 +158,64 @@ describe('App', () => {
     fireEvent.click(dialog.getByRole('button', { name: 'Delete dataset' }))
 
     expect((await dialog.findByRole('alert')).textContent).toContain('not responding')
+  })
+
+  it.each(['delete', 'upload'])('does not leave the current page when a slow %s ends', async (action) => {
+    let finish: (response: Response) => void = () => {}
+    const slow = new Promise<Response>((resolve) => (finish = resolve))
+    serve({
+      'GET /api/tags': () => jsonResponse([]),
+      'GET /api/datasets': () => jsonResponse(emptyPage),
+      'GET /api/datasets/5': () => jsonResponse(dataset()),
+      'DELETE /api/datasets/5': () => slow,
+      'POST /api/datasets': () => slow,
+    })
+    open(action === 'delete' ? '/datasets/5' : '/')
+    if (action === 'delete') {
+      fireEvent.click(await screen.findByRole('button', { name: 'Delete dataset' }))
+      fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Delete dataset' }))
+    } else {
+      fireEvent.click(await screen.findByRole('button', { name: 'Upload CSV' }))
+      fireEvent.change(screen.getByLabelText(/csv file/i, { selector: 'input[type=file]' }), {
+        target: { files: [new File(['id\n1\n'], 'customers.csv')] },
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Upload' }))
+    }
+
+    goBack()
+    await screen.findByText(/^No tags yet/)
+    await act(async () => finish(action === 'delete' ? new Response(null, { status: 204 }) : jsonResponse(dataset())))
+
+    expect(screen.getByRole('heading', { name: 'Tags' })).toBeTruthy()
+  })
+
+  it('starts new pages at the top, but leaves scrolling alone when going back', async () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo')
+    serve({ 'GET /api/tags': () => jsonResponse([]), 'GET /api/datasets': () => jsonResponse(emptyPage) })
+    open('/nowhere')
+
+    fireEvent.click(screen.getByRole('link', { name: 'Datasets' }))
+    await screen.findByText('No datasets yet')
+    expect(scrollTo).toHaveBeenCalledOnce()
+    goBack()
+
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeTruthy()
+    expect(scrollTo).toHaveBeenCalledOnce()
+  })
+
+  it('recovers from a crash through a link to the same page', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    serve({
+      'GET /api/datasets?page=1': () => jsonResponse({ ...emptyPage, totalItems: 1, items: null }),
+      'GET /api/datasets': () => jsonResponse(emptyPage),
+      'GET /api/tags': () => jsonResponse([]),
+    })
+    open('/?page=2')
+    await screen.findByRole('heading', { name: 'Something went wrong' })
+
+    fireEvent.click(screen.getByRole('link', { name: 'Datasets' }))
+
+    expect(await screen.findByText('No datasets yet')).toBeTruthy()
   })
 
   it('survives a page that crashes, and recovers on the next page', async () => {

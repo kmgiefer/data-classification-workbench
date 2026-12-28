@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Link, NavLink, Route, Routes, useLocation } from 'react-router'
+import { Link, NavLink, Route, Routes, useLocation, useNavigationType } from 'react-router'
 
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { CatalogPage } from '../features/catalog/CatalogPage'
@@ -8,7 +8,8 @@ import { TagsPage } from '../features/tags/TagsPage'
 import styles from './App.module.css'
 
 export function App() {
-  const { pathname } = useLocation()
+  const { pathname, key } = useLocation()
+  const navigationType = useNavigationType()
   const main = useRef<HTMLElement>(null)
   const shownPath = useRef(pathname)
 
@@ -17,9 +18,13 @@ export function App() {
     if (shownPath.current !== pathname) {
       shownPath.current = pathname
       main.current?.focus({ preventScroll: true })
-      window.scrollTo(0, 0)
+      // POP means Back or Forward, where the browser restores the scroll position. It can do so only
+      // when the content is already there, so a list that has to load again still starts at the top.
+      if (navigationType !== 'POP') {
+        window.scrollTo(0, 0)
+      }
     }
-  }, [pathname])
+  }, [pathname, navigationType])
 
   return (
     <>
@@ -36,7 +41,7 @@ export function App() {
         </nav>
       </header>
       <main ref={main} id="main" tabIndex={-1} className={styles.main}>
-        <ErrorBoundary key={pathname}>
+        <ErrorBoundary key={pathname} resetKey={key}>
           <Routes>
             <Route path="/" element={<CatalogPage />} />
             <Route path="/datasets/:id" element={<DatasetPage />} />

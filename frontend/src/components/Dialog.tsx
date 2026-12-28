@@ -27,6 +27,7 @@ export function Dialog({ title, busy = false, onClose, children }: Props) {
   return (
     <dialog
       ref={ref}
+      tabIndex={-1}
       className={styles.dialog}
       aria-labelledby={titleId}
       onCancel={(event) => {

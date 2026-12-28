@@ -48,6 +48,16 @@ describe('ColumnTags', () => {
     expect((await screen.findByRole<HTMLInputElement>('checkbox', { name: 'new' })).checked).toBe(true)
   })
 
+  it('keeps focus in the dialog when loading tags again', async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    vi.stubGlobal('fetch', async () => new Response('', { status: 502 }))
+    fireEvent.click(screen.getByRole('button', { name: 'Edit tags on email' }))
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(document.activeElement).toBe(screen.getByRole('dialog'))
+  })
+
   it('stays open and explains when saving fails', async () => {
     save.mockResolvedValue(new Response('', { status: 502 }))
 

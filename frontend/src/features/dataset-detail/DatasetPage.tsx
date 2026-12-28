@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 
 import { deleteDataset, getDataset } from '../../api/datasets'
 import type { DatasetColumn } from '../../api/types'
@@ -9,6 +9,7 @@ import { ErrorBanner } from '../../components/ErrorBanner'
 import { formatBytes, formatCount, formatDate } from '../../components/format'
 import { RetryButton } from '../../components/RetryButton'
 import { useAsync } from '../../hooks/useAsync'
+import { useNavigateFromHere } from '../../hooks/useNavigateFromHere'
 import { ColumnTable } from './ColumnTable'
 import styles from './DatasetPage.module.css'
 import { DetailsDialog } from './DetailsDialog'
@@ -18,7 +19,7 @@ export function DatasetPage() {
   const { id = '' } = useParams()
   const dataset = useAsync(useCallback((signal: AbortSignal) => getDataset(id, signal), [id]))
   const [openDialog, setOpenDialog] = useState<'edit' | 'delete' | null>(null)
-  const navigate = useNavigate()
+  const navigate = useNavigateFromHere()
 
   function replaceColumn(changed: DatasetColumn) {
     dataset.update((data) => ({
