@@ -3,7 +3,7 @@
 A simplified data catalog that ingests CSV files, discovers their schema, and recommends a
 classification for each column, for a person to review and tag.
 
-> In development. The backend foundation is in place; features arrive milestone by milestone.
+> In development. The backend can profile, classify and store CSV files; the web interface is next.
 
 **Stack:** Java 21, Spring Boot, PostgreSQL, React, TypeScript, Docker
 
@@ -18,6 +18,15 @@ cd backend
 ```
 
 Check it at <http://localhost:8080/actuator/health>.
+
+Upload a sample file (all sample data is synthetic) and list what is stored:
+
+```sh
+curl -F file=@../samples/customers.csv localhost:8080/api/datasets
+curl localhost:8080/api/datasets
+```
+
+`samples/malformed.csv` shows how a bad file is reported.
 
 ## Test
 

@@ -73,3 +73,16 @@ classification wins.
 It takes a name, a yes/no flag and some values, and does not know about files or inferred types.
 It can be tested without either, and could classify columns from another source later.
 **Cost:** the dataset module has to translate between the two.
+
+## 12. Upload is synchronous, and parsing stays outside the transaction
+
+A 10 MB file is profiled in under two seconds, so the response can simply carry the result. A
+job queue would add states and polling for no benefit. Only the final save is a transaction, so
+parsing does not hold a database connection and a failed upload stores nothing.
+**Cost:** much larger files would need a different design.
+
+## 13. Raw data is kept off disk and out of logs
+
+Uploads stay in memory and are discarded after profiling. PostgreSQL error details are turned
+off, because they quote the rejected row, sample values included.
+**Cost:** each upload uses up to 10 MB of memory, and constraint failures are harder to debug.
