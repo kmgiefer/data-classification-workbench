@@ -1,0 +1,41 @@
+customer_id,first_name,last_name,date_of_birth,email,phone,city,state,zip_code,company_name,annual_income,email_verified,contact,notes
+1001,Ana,Silva,1968-07-14,,(312) 555-0183,Chicago,IL,60614,Northwind Traders,56988.00,no,ana0@example.org,
+1002,Raj,Petrov,1974-04-06,raj.petrov1@example.com,(212) 555-0111,Denver,CO,80203,"Acme, Inc.",147621.00,yes,raj1@example.org,
+1003,Mei,Aziz,1993-01-31,mei.aziz2@example.com,(212) 555-0172,Denver,CO,80203,Northwind Traders,96520.00,no,mei2@example.org,
+1004,Omar,Patel,1959-03-07,omar.patel3@example.com,(617) 555-0117,Newark,NJ,07102,Fabrikam,147874.00,yes,omar3@example.org,Prefers email
+1005,Lena,Rossi,1971-03-20,lena.rossi4@example.com,(212) 555-0174,Denver,CO,80203,Globex,87249.50,yes,lena4@example.org,
+1006,Kofi,Kim,1960-05-07,kofi.kim5@example.com,(617) 555-0126,Denver,CO,80203,"Acme, Inc.",177387.50,no,kofi5@example.org,"Asked for a ""call back"", mornings"
+1007,Nora,Chen,1995-08-28,nora.chen6@example.com,(312) 555-0138,Denver,CO,80203,Contoso,85124.00,yes,nora6@example.org,Prefers email
+1008,Ivan,Laurent,1999-06-02,ivan.laurent7@example.com,(312) 555-0193,Denver,CO,80203,"Acme, Inc.",113481.00,yes,ivan7@example.org,"Asked for a ""call back"", mornings"
+1009,Sofia,Novak,1985-09-08,sofia.novak8@example.com,(212) 555-0162,Newark,NJ,07102,"Acme, Inc.",48277.00,no,sofia8@example.org,Prefers email
+1010,Theo,Haddad,1986-06-01,,(617) 555-0163,Hartford,CT,06103,Globex,157591.00,yes,theo9@example.org,Prefers email
+1011,Priya,Nair,1960-10-30,priya.nair10@example.com,(212) 555-0193,Austin,TX,78701,Fabrikam,189505.50,no,priya10@example.org,"Asked for a ""call back"", mornings"
+1012,Marcus,Bello,1986-02-17,marcus.bello11@example.com,(212) 555-0159,Hartford,CT,06103,Fabrikam,82052.00,no,marcus11@example.org,
+1013,Yuki,Fischer,1980-10-14,yuki.fischer12@example.com,(212) 555-0194,Newark,NJ,07102,Contoso,142306.50,no,yuki12@example.org,
+1014,Elena,Reed,1995-04-19,elena.reed13@example.com,(312) 555-0170,Newark,NJ,07102,Fabrikam,73894.50,no,elena13@example.org,"Asked for a ""call back"", mornings"
+1015,Samir,Clark,1989-02-17,samir.clark14@example.com,(212) 555-0119,Chicago,IL,60614,Northwind Traders,84194.00,yes,samir14@example.org,
+1016,Grace,Mensah,1998-07-05,grace.mensah15@example.com,(617) 555-0123,Boston,MA,02134,Fabrikam,111906.00,yes,grace15@example.org,"Asked for a ""call back"", mornings"
+1017,Tomas,Tanaka,1988-02-16,tomas.tanaka16@example.com,(617) 555-0172,Denver,CO,80203,Fabrikam,70896.00,no,tomas16@example.org,"Asked for a ""call back"", mornings"
+1018,Aisha,José,1990-10-17,aisha.jose17@example.com,(312) 555-0113,Austin,TX,78701,"Acme, Inc.",142973.00,yes,aisha17@example.org,
+1019,Henry,Olsen,1994-07-13,,(212) 555-0114,Newark,NJ,07102,Fabrikam,51782.00,yes,henry18@example.org,
+1020,Clara,Garcia,1964-02-07,clara.garcia19@example.com,(312) 555-0178,Denver,CO,80203,Northwind Traders,56432.00,no,clara19@example.org,
+1021,Ana,Patel,1977-08-18,ana.patel20@example.com,(312) 555-0177,Hartford,CT,06103,Fabrikam,162295.00,yes,ana20@example.org,"Asked for a ""call back"", mornings"
+1022,Raj,Rossi,1998-02-05,raj.rossi21@example.com,(312) 555-0139,Austin,TX,78701,Northwind Traders,75779.00,no,raj21@example.org,Prefers email
+1023,Mei,Kim,1969-06-26,mei.kim22@example.com,(617) 555-0102,Austin,TX,78701,Contoso,176479.50,yes,mei22@example.org,
+1024,Omar,Chen,1981-09-28,omar.chen23@example.com,(617) 555-0111,Denver,CO,80203,Fabrikam,173894.50,yes,omar23@example.org,Prefers email
+1025,Lena,Laurent,2000-02-06,lena.laurent24@example.com,(312) 555-0181,Newark,NJ,07102,Contoso,89156.00,no,lena24@example.org,
+1026,Kofi,Novak,2001-06-09,kofi.novak25@example.com,(312) 555-0145,Newark,NJ,07102,Northwind Traders,45323.50,no,kofi25@example.org,Prefers email
+1027,Nora,Haddad,1985-11-20,nora.haddad26@example.com,(312) 555-0192,Newark,NJ,07102,Fabrikam,133587.00,yes,nora26@example.org,
+1028,Ivan,Nair,1997-03-04,,(212) 555-0143,Newark,NJ,07102,Contoso,164524.00,no,ivan27@example.org,Prefers email
+1029,Sofia,Bello,1962-08-10,sofia.bello28@example.com,(617) 555-0115,Hartford,CT,06103,"Acme, Inc.",90250.50,yes,sofia28@example.org,"Asked for a ""call back"", mornings"
+1030,Theo,Fischer,1984-10-30,theo.fischer29@example.com,(212) 555-0192,Hartford,CT,06103,"Acme, Inc.",159414.50,yes,theo29@example.org,
+1031,Priya,Reed,1966-05-25,priya.reed30@example.com,(212) 555-0119,Newark,NJ,07102,Globex,159989.00,no,priya30@example.org,Prefers email
+1032,Marcus,Clark,1966-10-02,marcus.clark31@example.com,(212) 555-0101,Newark,NJ,07102,Northwind Traders,176040.00,no,marcus31@example.org,
+1033,Yuki,Mensah,1957-07-06,yuki.mensah32@example.com,(312) 555-0127,Newark,NJ,07102,Fabrikam,169376.00,no,yuki32@example.org,Prefers email
+1034,Elena,Tanaka,1992-08-04,elena.tanaka33@example.com,(212) 555-0107,Denver,CO,80203,Fabrikam,158104.50,yes,elena33@example.org,
+1035,Samir,José,2000-10-20,samir.jose34@example.com,(212) 555-0156,Denver,CO,80203,Contoso,39030.00,yes,samir34@example.org,
+1036,Grace,Olsen,1965-10-18,grace.olsen35@example.com,(617) 555-0107,Austin,TX,78701,Fabrikam,173882.50,yes,grace35@example.org,
+1037,Tomas,Garcia,1972-02-29,,(312) 555-0105,Newark,NJ,07102,Northwind Traders,171094.50,yes,tomas36@example.org,
+1038,Aisha,Silva,1984-03-18,aisha.silva37@example.com,(617) 555-0164,Austin,TX,78701,Globex,172260.00,no,aisha37@example.org,"Asked for a ""call back"", mornings"
+1039,Henry,Petrov,1997-11-20,henry.petrov38@example.com,(617) 555-0131,Denver,CO,80203,Globex,106050.00,no,henry38@example.org,
+1040,Clara,Aziz,1965-11-29,clara.aziz39@example.com,(312) 555-0156,Austin,TX,78701,Fabrikam,57017.00,no,clara39@example.org,

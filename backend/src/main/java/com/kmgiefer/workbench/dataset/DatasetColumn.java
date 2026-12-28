@@ -130,6 +130,11 @@ public class DatasetColumn {
 		return finalClassification;
 	}
 
+	/** What to show and filter by: the reviewer's decision, or the recommendation until there is one. */
+	public Classification getEffectiveClassification() {
+		return reviewStatus == ReviewStatus.PENDING ? recommendedClassification : finalClassification;
+	}
+
 	public Instant getReviewedAt() {
 		return reviewedAt;
 	}

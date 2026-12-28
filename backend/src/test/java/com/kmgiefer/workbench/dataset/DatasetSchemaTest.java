@@ -92,6 +92,16 @@ class DatasetSchemaTest {
 			.hasMessageContaining("dataset_column_sample_limit");
 	}
 
+	@Test
+	void databaseErrorsDoNotRevealStoredValues() {
+		insert(0, "email", "STRING", "CONTACT", "PENDING", null, null);
+		jdbc.sql("UPDATE dataset_column SET sample_values = '{ana@example.com}'").update();
+
+		assertThatThrownBy(() -> jdbc.sql("UPDATE dataset_column SET position = -1").update())
+			.isInstanceOf(DataIntegrityViolationException.class)
+			.hasMessageNotContaining("ana@example.com");
+	}
+
 	/** Every column here is recommended CONTACT and has a review time that fits its status. */
 	private void insertReviewed(String status, String finalClassification) {
 		insert(0, "email", "STRING", "CONTACT", status, finalClassification,
