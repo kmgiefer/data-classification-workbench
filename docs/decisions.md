@@ -87,3 +87,16 @@ Uploads stay in memory and are discarded after profiling. PostgreSQL error detai
 off in both the application and the Compose database, because they quote the rejected row, sample
 values included.
 **Cost:** each upload uses up to 10 MB of memory, and constraint failures are harder to debug.
+
+## 14. No data-fetching or state library in the frontend
+
+There are three screens, and none of them share server data. One `useAsync` hook covers loading,
+errors, retries and out-of-date responses, and it is short enough to read in full.
+**Cost:** nothing is cached, so returning to a page loads it again. With more screens, a library
+such as TanStack Query would be worth adding.
+
+## 15. Classification strength is shown in words
+
+The interface shows "Strong", "Likely" or "Weak match" with the reasons, not the number. A figure
+such as 0.90 looks like a probability, and it is not one.
+**Cost:** the cut-offs must stay in step with the rule strengths in the backend.

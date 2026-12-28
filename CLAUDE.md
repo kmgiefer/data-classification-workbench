@@ -9,6 +9,8 @@ column by rule, then review and tag columns. Modular monolith: Spring Boot, Post
 - Run the backend: `cd backend && ./mvnw spring-boot:run` (port 8080)
 - Test the backend: `cd backend && ./mvnw verify` (needs Docker running)
 - One test class: `./mvnw test -Dtest=ApplicationHealthTest`
+- Run the frontend: `cd frontend && npm install && npm run dev` (port 5173, proxies `/api` to 8080)
+- Check the frontend: `npm run lint`, `npm test`, `npm run build` (the build also checks types)
 
 ## Backend structure
 
@@ -23,6 +25,19 @@ Packages under `com.kmgiefer.workbench` are organized by feature:
 `ingestion` and `classification` are plain Java. They must not import Spring, JPA, web types,
 or other feature packages. `dataset` may use `ingestion`, `classification` and `tag`; nothing
 depends on `dataset`.
+
+## Frontend structure
+
+Under `frontend/src`:
+
+- `app`: routes and page frame
+- `api`: fetch client, typed endpoints, and types that mirror the backend DTOs
+- `features`: one folder per screen or workflow (`catalog`, `upload`, `dataset-detail`)
+- `components`, `hooks`: shared pieces; they must not import from `features`
+
+Load data with `useAsync`. Show failures with `ErrorBanner`. Style with CSS Modules and the
+custom properties in `styles/global.css`, which support light and dark. Never use color alone to
+convey meaning.
 
 ## Conventions
 
