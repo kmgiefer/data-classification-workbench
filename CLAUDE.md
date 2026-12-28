@@ -5,6 +5,8 @@ column by rule, then review and tag columns. Modular monolith: Spring Boot, Post
 
 ## Commands
 
+- Run everything in Docker: `docker compose up --build --wait` (port 3000), then check it with
+  `scripts/smoke-test.sh`
 - Start the database: `docker compose up -d --wait db` (host port 5433)
 - Run the backend: `cd backend && ./mvnw spring-boot:run` (port 8080)
 - Test the backend: `cd backend && ./mvnw verify` (needs Docker running)

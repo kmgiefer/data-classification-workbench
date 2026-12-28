@@ -141,3 +141,17 @@ Search is a case-insensitive "contains" match on dataset names, descriptions and
 Classification and tag filters may match different columns of the same dataset.
 **Cost:** a "contains" match cannot use an ordinary index, so it reads every row. That is fine for
 thousands of datasets; beyond that, PostgreSQL trigram indexes would be the next step.
+
+## 22. nginx serves the app and forwards API requests
+
+The browser sees one address: nginx serves the React build and passes `/api` to the backend. That
+avoids cross-origin (CORS) setup, and the backend and its health endpoint are not published.
+**Cost:** the upload limit now exists in two places. nginx allows slightly more than the backend, so
+the backend normally explains the problem, and a smoke test covers both.
+
+## 23. Image builds skip the tests
+
+CI runs the tests in their own job, where they can start a PostgreSQL container. A Docker build
+cannot easily do that. A separate CI job builds the images, starts the whole stack and tests it
+through nginx.
+**Cost:** building an image locally does not prove that the tests pass.
