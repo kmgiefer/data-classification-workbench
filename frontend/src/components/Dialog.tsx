@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import { Button } from './Button'
 import styles from './Dialog.module.css'
@@ -16,10 +16,12 @@ export function Dialog({ title, busy = false, onClose, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
-  useEffect(() => {
-    if (!ref.current?.open) {
-      ref.current?.showModal()
-    }
+  // Closing on unmount makes the browser return focus to whatever opened the dialog. It has to be
+  // a layout effect, because by the time an ordinary effect cleans up, the element is gone.
+  useLayoutEffect(() => {
+    const dialog = ref.current
+    dialog?.showModal()
+    return () => dialog?.close()
   }, [])
 
   return (
@@ -33,7 +35,12 @@ export function Dialog({ title, busy = false, onClose, children }: Props) {
           event.preventDefault()
         }
       }}
-      onClose={onClose}
+      onClose={() => {
+        // React's development mode mounts twice, so a close event can arrive after reopening.
+        if (!ref.current?.open) {
+          onClose()
+        }
+      }}
     >
       <h2 id={titleId}>{title}</h2>
       {children}

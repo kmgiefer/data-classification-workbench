@@ -35,6 +35,10 @@ export interface Tag {
   color: TagColor
 }
 
+export interface TagUsage extends Tag {
+  columnCount: number
+}
+
 export interface Recommendation {
   classification: Classification
   /** Rule strength from 0 to 1, not a probability. Null when no rule matched. */

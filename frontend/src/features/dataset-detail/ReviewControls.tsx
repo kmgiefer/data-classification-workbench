@@ -1,12 +1,9 @@
-import { useState } from 'react'
-
-import type { ApiError } from '../../api/client'
 import { reviewColumn, type Review } from '../../api/columns'
 import type { Classification, DatasetColumn } from '../../api/types'
 import { Button } from '../../components/Button'
 import { CLASSIFICATIONS, CLASSIFICATION_LABELS } from '../../components/classification'
 import { ErrorBanner } from '../../components/ErrorBanner'
-import { toApiError } from '../../hooks/useAsync'
+import { useSave } from '../../hooks/useSave'
 import styles from './ReviewControls.module.css'
 
 const STATUS_TEXT = {
@@ -23,25 +20,11 @@ interface Props {
 
 /** Every option stays available after a decision, so a mistake takes one click to correct. */
 export function ReviewControls({ column, onReviewed }: Props) {
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<ApiError | null>(null)
+  // Controls are not disabled while saving, because a disabled button loses keyboard focus.
+  const { saving, error, save } = useSave()
   const { reviewStatus, finalClassification, recommendation } = column
 
-  // Controls are not disabled while saving, because a disabled button loses keyboard focus.
-  async function save(review: Review) {
-    if (saving) {
-      return
-    }
-    setSaving(true)
-    setError(null)
-    try {
-      onReviewed(await reviewColumn(column.id, review))
-    } catch (failure) {
-      setError(toApiError(failure))
-    } finally {
-      setSaving(false)
-    }
-  }
+  const decide = (review: Review) => save(() => reviewColumn(column.id, review), onReviewed)
 
   return (
     <div role="group" aria-label={`Review ${column.name}`} aria-busy={saving} className={styles.controls}>
@@ -49,10 +32,10 @@ export function ReviewControls({ column, onReviewed }: Props) {
         {saving ? 'Saving…' : STATUS_TEXT[reviewStatus]}
       </p>
       <div className={styles.actions}>
-        <Button aria-pressed={reviewStatus === 'ACCEPTED'} onClick={() => save({ decision: 'ACCEPT' })}>
+        <Button aria-pressed={reviewStatus === 'ACCEPTED'} onClick={() => decide({ decision: 'ACCEPT' })}>
           Accept
         </Button>
-        <Button aria-pressed={reviewStatus === 'REJECTED'} onClick={() => save({ decision: 'REJECT' })}>
+        <Button aria-pressed={reviewStatus === 'REJECTED'} onClick={() => decide({ decision: 'REJECT' })}>
           Reject
         </Button>
         <select
@@ -60,7 +43,7 @@ export function ReviewControls({ column, onReviewed }: Props) {
           data-active={reviewStatus === 'MODIFIED'}
           value={reviewStatus === 'MODIFIED' ? (finalClassification ?? '') : ''}
           onChange={(event) =>
-            save({ decision: 'MODIFY', classification: event.target.value as Classification })
+            decide({ decision: 'MODIFY', classification: event.target.value as Classification })
           }
         >
           <option value="" disabled>

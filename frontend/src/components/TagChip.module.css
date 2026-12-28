@@ -1,0 +1,13 @@
+.chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--tag);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--tag) 14%, var(--surface));
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

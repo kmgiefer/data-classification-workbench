@@ -1,4 +1,8 @@
 .bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
   padding: 0.9rem max(1.25rem, calc((100% - 78rem) / 2 + 1.25rem));
   background: var(--bar);
 }
@@ -7,6 +11,24 @@
   color: #fff;
   font-weight: 700;
   text-decoration: none;
+}
+
+.bar nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.bar nav a {
+  font-weight: 400;
+}
+
+.bar nav a[aria-current='page'] {
+  text-decoration: underline;
+  text-underline-offset: 0.35rem;
+}
+
+.bar a:focus-visible {
+  outline-color: #fff;
 }
 
 .main {

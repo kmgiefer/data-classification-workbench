@@ -6,6 +6,7 @@ import type { Dataset } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog, DialogCloseButton } from '../../components/Dialog'
 import { ErrorBanner } from '../../components/ErrorBanner'
+import { Field } from '../../components/Field'
 import { formatBytes } from '../../components/format'
 import { toApiError } from '../../hooks/useAsync'
 import styles from './UploadDialog.module.css'
@@ -88,8 +89,7 @@ export function UploadDialog({ onClose, onUploaded }: Props) {
           <small>Comma-separated, UTF-8, with a header row. Up to 10 MB.</small>
         </label>
 
-        <label className={styles.field}>
-          Name
+        <Field label="Name">
           <input
             value={name}
             maxLength={150}
@@ -97,9 +97,8 @@ export function UploadDialog({ onClose, onUploaded }: Props) {
             placeholder={file?.name.replace(/\.csv$/i, '')}
             onChange={(event) => setName(event.target.value)}
           />
-        </label>
-        <label className={styles.field}>
-          Description (optional)
+        </Field>
+        <Field label="Description (optional)">
           <textarea
             value={description}
             maxLength={1000}
@@ -107,7 +106,7 @@ export function UploadDialog({ onClose, onUploaded }: Props) {
             disabled={uploading}
             onChange={(event) => setDescription(event.target.value)}
           />
-        </label>
+        </Field>
 
         <p className={styles.notice}>
           Up to 5 values from each column are stored and shown as samples. Do not upload real
@@ -116,7 +115,7 @@ export function UploadDialog({ onClose, onUploaded }: Props) {
 
         {error && <ErrorBanner error={error} />}
 
-        <div className={styles.actions}>
+        <div className="dialog-actions">
           <DialogCloseButton disabled={uploading}>Cancel</DialogCloseButton>
           <Button type="submit" variant="primary" disabled={!file || uploading}>
             {uploading ? 'Uploading…' : 'Upload'}

@@ -30,3 +30,8 @@
 .secondary:hover:not(:disabled) {
   background: var(--background);
 }
+
+.danger {
+  background: var(--danger);
+  color: var(--on-accent);
+}

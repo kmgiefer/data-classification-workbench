@@ -1,7 +1,8 @@
-import { Link, Route, Routes } from 'react-router'
+import { Link, NavLink, Route, Routes } from 'react-router'
 
 import { CatalogPage } from '../features/catalog/CatalogPage'
 import { DatasetPage } from '../features/dataset-detail/DatasetPage'
+import { TagsPage } from '../features/tags/TagsPage'
 import styles from './App.module.css'
 
 export function App() {
@@ -9,11 +10,18 @@ export function App() {
     <>
       <header className={styles.bar}>
         <Link to="/">Data Classification Workbench</Link>
+        <nav aria-label="Main">
+          <NavLink to="/" end>
+            Datasets
+          </NavLink>
+          <NavLink to="/tags">Tags</NavLink>
+        </nav>
       </header>
       <main className={styles.main}>
         <Routes>
           <Route path="/" element={<CatalogPage />} />
           <Route path="/datasets/:id" element={<DatasetPage />} />
+          <Route path="/tags" element={<TagsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

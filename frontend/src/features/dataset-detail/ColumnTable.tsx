@@ -3,6 +3,7 @@ import { describeStrength } from '../../components/classification'
 import { ClassificationBadge } from '../../components/ClassificationBadge'
 import { formatNumber } from '../../components/format'
 import styles from './ColumnTable.module.css'
+import { ColumnTags } from './ColumnTags'
 import { ReviewControls } from './ReviewControls'
 
 interface Props {
@@ -55,6 +56,7 @@ function ColumnRow({ column, rowCount, onColumnChange }: RowProps) {
     <tr>
       <th scope="row" className={styles.name}>
         {column.name}
+        <ColumnTags column={column} onChange={onColumnChange} />
       </th>
       <td>{column.inferredType.toLowerCase()}</td>
       <td className={styles.missing}>{describeMissing(column.nullCount, rowCount)}</td>

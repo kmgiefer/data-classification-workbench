@@ -23,6 +23,24 @@ export class ApiError extends Error {
 const UNREACHABLE = 'The server is not responding. Check that it is running, then try again.'
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await send(path, init)
+  return (await response.json()) as T
+}
+
+/** For endpoints that answer 204 No Content. */
+export async function requestWithoutBody(path: string, init?: RequestInit): Promise<void> {
+  await send(path, init)
+}
+
+export function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
+  return request(path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+}
+
+async function send(path: string, init?: RequestInit): Promise<Response> {
   let response: Response
   try {
     response = await fetch(path, init)
@@ -35,7 +53,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     throw await toApiError(response)
   }
-  return (await response.json()) as T
+  return response
 }
 
 async function toApiError(response: Response): Promise<ApiError> {

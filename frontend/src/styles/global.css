@@ -43,6 +43,31 @@
   --classification: light-dark(#8896a1, #7a8a96);
 }
 
+[data-tag-color='GRAY'] {
+  --tag: light-dark(#6b7882, #94a3ae);
+}
+[data-tag-color='RED'] {
+  --tag: light-dark(#c0392b, #f0938a);
+}
+[data-tag-color='ORANGE'] {
+  --tag: light-dark(#b8620a, #eda965);
+}
+[data-tag-color='GREEN'] {
+  --tag: light-dark(#2f7d4f, #7cc79a);
+}
+[data-tag-color='TEAL'] {
+  --tag: light-dark(#137a7f, #66c4c8);
+}
+[data-tag-color='BLUE'] {
+  --tag: light-dark(#2b6cb8, #7fb0f2);
+}
+[data-tag-color='PURPLE'] {
+  --tag: light-dark(#6a4fc0, #b3a1f2);
+}
+[data-tag-color='PINK'] {
+  --tag: light-dark(#b83280, #ee8fc0);
+}
+
 *,
 *::before,
 *::after {
@@ -99,6 +124,13 @@ thead th {
 
 tbody tr {
   border-top: 1px solid var(--border);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
 }
 
 .visually-hidden {
