@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.unit.DataSize;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
@@ -47,6 +48,12 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@ExceptionHandler
+	ProblemDetail handleInvalidRequest(InvalidRequestException ex) {
+		return withCode(withProblems(ProblemDetail.forStatus(HttpStatus.BAD_REQUEST),
+				List.of(new FieldProblem(ex.field(), ex.getMessage()))));
+	}
+
+	@ExceptionHandler
 	ProblemDetail handleUnexpected(Exception ex) {
 		log.error("Unhandled exception", ex);
 		return withCode(ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
@@ -63,10 +70,17 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 				.map(error -> new FieldProblem(result.getMethodParameter().getParameterName(),
 						error.getDefaultMessage())))
 			.toList();
-		ProblemDetail body = ex.getBody();
-		body.setDetail("Some fields are not valid.");
-		body.setProperty("errors", problems);
-		return handleExceptionInternal(ex, body, headers, status, request);
+		return handleExceptionInternal(ex, withProblems(ex.getBody(), problems), headers, status, request);
+	}
+
+	@Override
+	protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		List<FieldProblem> problems = ex.getFieldErrors()
+			.stream()
+			.map(error -> new FieldProblem(error.getField(), error.getDefaultMessage()))
+			.toList();
+		return handleExceptionInternal(ex, withProblems(ex.getBody(), problems), headers, status, request);
 	}
 
 	@Override
@@ -84,6 +98,12 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			withCode(problem);
 		}
 		return super.createResponseEntity(body, headers, status, request);
+	}
+
+	private static ProblemDetail withProblems(ProblemDetail body, List<FieldProblem> problems) {
+		body.setDetail("Some fields are not valid.");
+		body.setProperty("errors", problems);
+		return body;
 	}
 
 	private static ProblemDetail withCode(ProblemDetail problem) {

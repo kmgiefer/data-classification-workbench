@@ -89,6 +89,32 @@ public class DatasetColumn {
 		this.position = position;
 	}
 
+	/** Confirms the recommendation. */
+	public void accept() {
+		decide(ReviewStatus.ACCEPTED, recommendedClassification);
+	}
+
+	/** Leaves the column unclassified. */
+	public void reject() {
+		decide(ReviewStatus.REJECTED, null);
+	}
+
+	/** Uses the reviewer's own choice. Choosing the recommended classification counts as accepting it. */
+	public void classifyAs(Classification classification) {
+		if (classification == recommendedClassification) {
+			accept();
+		}
+		else {
+			decide(ReviewStatus.MODIFIED, classification);
+		}
+	}
+
+	private void decide(ReviewStatus status, Classification classification) {
+		reviewStatus = status;
+		finalClassification = classification;
+		reviewedAt = Instant.now();
+	}
+
 	public void replaceTags(Collection<Tag> newTags) {
 		tags.clear();
 		tags.addAll(newTags);
