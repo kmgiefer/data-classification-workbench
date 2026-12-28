@@ -100,3 +100,17 @@ such as TanStack Query would be worth adding.
 The interface shows "Strong", "Likely" or "Weak match" with the reasons, not the number. A figure
 such as 0.90 looks like a probability, and it is not one.
 **Cost:** the cut-offs must stay in step with the rule strengths in the backend.
+
+## 16. Reviewing is one repeatable action
+
+Accept, reject and change all go through `PUT /api/columns/{id}/review`. Sending the same decision
+twice leaves the column in the same state, and a new decision replaces the old one, so a mistake
+takes one click to fix. Rejecting leaves a column unclassified, which is different from calling it
+General. Choosing the recommended classification counts as accepting it.
+**Cost:** there is no history of earlier decisions, and when two people review the same column,
+the last one wins.
+
+## 17. The page waits for the server before showing a decision
+
+The table changes only after the save succeeds, so it never shows a decision that was not stored.
+**Cost:** a slow connection shows "Saving…" for longer than an optimistic update would.
