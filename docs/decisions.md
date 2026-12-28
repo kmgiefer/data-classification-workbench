@@ -155,3 +155,21 @@ CI runs the tests in their own job, where they can start a PostgreSQL container.
 cannot easily do that. A separate CI job builds the images, starts the whole stack and tests it
 through nginx.
 **Cost:** building an image locally does not prove that the tests pass.
+
+## 24. Buttons are never natively disabled
+
+A native `disabled` button loses keyboard focus, which sent keyboard and screen-reader users back to
+the top of the page after most saves. Buttons use `aria-disabled` and ignore clicks instead.
+**Cost:** this works only through the shared `Button` component, so plain buttons need care.
+
+## 25. Outages are reported within five seconds
+
+The default timeouts are 30 seconds for a database connection and 60 for nginx reaching the backend.
+Both are now 5, because an error that can be retried is better than a page that seems frozen.
+**Cost:** a short but severe overload could produce errors that a longer wait would have avoided.
+
+## 26. A small test guards the module boundaries
+
+`ArchitectureTest` reads the import lines and fails if, for example, the rule engine starts using
+Spring. A library such as ArchUnit does this more thoroughly, but the rules here fit in one file.
+**Cost:** it sees imports only, not a class written out by its full name.

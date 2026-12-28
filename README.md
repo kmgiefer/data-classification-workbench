@@ -3,7 +3,7 @@
 A simplified data catalog that ingests CSV files, discovers their schema, and recommends a
 classification for each column, for a person to review and tag.
 
-> In development. All main features work. Accessibility checks and fuller documentation come next.
+> In development. All main features work. Fuller documentation comes next.
 
 **Stack:** Java 21, Spring Boot, PostgreSQL, React, TypeScript, Docker
 

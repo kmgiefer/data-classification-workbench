@@ -40,7 +40,7 @@ Under `frontend/src`:
 
 Load data with `useAsync` and save it with `useSave`. Show failures with `ErrorBanner`. Style with CSS Modules and the
 custom properties in `styles/global.css`, which support light and dark. Never use color alone to
-convey meaning.
+convey meaning. Every action must leave keyboard focus somewhere useful.
 
 ## Conventions
 
