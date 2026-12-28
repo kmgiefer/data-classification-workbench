@@ -11,6 +11,7 @@ import com.kmgiefer.workbench.common.PageResponse;
 import com.kmgiefer.workbench.dataset.DatasetRepository.ColumnCount;
 import com.kmgiefer.workbench.dataset.dto.DatasetResponse;
 import com.kmgiefer.workbench.dataset.dto.DatasetSummaryResponse;
+import jakarta.persistence.EntityManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -26,8 +27,11 @@ public class DatasetService {
 
 	private final DatasetRepository datasets;
 
-	DatasetService(DatasetRepository datasets) {
+	private final EntityManager entityManager;
+
+	DatasetService(DatasetRepository datasets, EntityManager entityManager) {
 		this.datasets = datasets;
+		this.entityManager = entityManager;
 	}
 
 	public PageResponse<DatasetSummaryResponse> list(int page, int size) {
@@ -43,6 +47,17 @@ public class DatasetService {
 		return datasets.findById(id)
 			.map(DatasetResponse::from)
 			.orElseThrow(() -> new NotFoundException("Dataset", id));
+	}
+
+	/**
+	 * Stores the dataset and reads it back, so the response is exactly what later requests return.
+	 * Both happen in one transaction: if the read fails, nothing is stored.
+	 */
+	@Transactional
+	public DatasetResponse create(Dataset dataset) {
+		long id = datasets.saveAndFlush(dataset).getId();
+		entityManager.clear();
+		return get(id);
 	}
 
 	@Transactional

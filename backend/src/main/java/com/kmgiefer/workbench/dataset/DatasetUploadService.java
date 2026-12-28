@@ -15,7 +15,7 @@ import org.springframework.util.StringUtils;
 
 /**
  * Turns an uploaded file into a stored dataset. Deliberately not transactional: parsing can take
- * a while and must not hold a database connection. The save is a single transaction by itself.
+ * a while and must not hold a database connection. Only the save is.
  */
 @Service
 public class DatasetUploadService {
@@ -28,13 +28,10 @@ public class DatasetUploadService {
 
 	private final ClassificationEngine engine = ClassificationEngine.withDefaultRules();
 
-	private final DatasetRepository datasets;
+	private final DatasetService datasets;
 
-	private final DatasetService datasetService;
-
-	DatasetUploadService(DatasetRepository datasets, DatasetService datasetService) {
+	DatasetUploadService(DatasetService datasets) {
 		this.datasets = datasets;
-		this.datasetService = datasetService;
 	}
 
 	/**
@@ -50,10 +47,7 @@ public class DatasetUploadService {
 				StringUtils.hasText(description) ? description.strip() : null, filename, sizeBytes,
 				profile.rowCount());
 		profile.columns().forEach(column -> dataset.addColumn(classify(column)));
-		long id = datasets.save(dataset).getId();
-
-		// Read it back, so the response is exactly what later requests will return.
-		return datasetService.get(id);
+		return datasets.create(dataset);
 	}
 
 	private DatasetColumn classify(ColumnProfile column) {
@@ -76,7 +70,11 @@ public class DatasetUploadService {
 	}
 
 	private static String shorten(String text, int maxLength) {
-		return text.length() <= maxLength ? text : text.substring(0, maxLength);
+		if (text.length() <= maxLength) {
+			return text;
+		}
+		// Do not cut between the two halves of a character such as an emoji.
+		return text.substring(0, Character.isHighSurrogate(text.charAt(maxLength - 1)) ? maxLength - 1 : maxLength);
 	}
 
 }

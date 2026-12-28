@@ -84,5 +84,6 @@ parsing does not hold a database connection and a failed upload stores nothing.
 ## 13. Raw data is kept off disk and out of logs
 
 Uploads stay in memory and are discarded after profiling. PostgreSQL error details are turned
-off, because they quote the rejected row, sample values included.
+off in both the application and the Compose database, because they quote the rejected row, sample
+values included.
 **Cost:** each upload uses up to 10 MB of memory, and constraint failures are harder to debug.

@@ -1,6 +1,8 @@
 package com.kmgiefer.workbench.dataset;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -24,6 +26,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
@@ -38,7 +41,7 @@ class DatasetApiTest {
 	@Autowired
 	private MockMvcTester mvc;
 
-	@Autowired
+	@MockitoSpyBean
 	private DatasetRepository datasets;
 
 	@Autowired
@@ -125,6 +128,34 @@ class DatasetApiTest {
 		assertThat(JsonPath.<String>read(body(result), "$.name")).hasSize(150);
 	}
 
+	@Test
+	void shortensAFilenameWithoutSplittingACharacter() throws Exception {
+		MvcTestResult result = upload("x".repeat(149) + "😀.csv", SMALL_CSV);
+
+		assertThat(result).hasStatus(HttpStatus.CREATED);
+		assertThat(JsonPath.<String>read(body(result), "$.name")).isEqualTo("x".repeat(149));
+	}
+
+	@Test
+	void locationLeavesOutTheQueryString() throws Exception {
+		MvcTestResult result = mvc.post()
+			.uri("/api/datasets?name=Customers")
+			.multipart()
+			.file(csv("people.csv", SMALL_CSV))
+			.exchange();
+
+		assertThat(result).headers().hasValue("Location", "http://localhost/api/datasets/" + read(result, "$.id"));
+	}
+
+	@Test
+	void storesNothingWhenReadingTheResultBackFails() {
+		doThrow(new IllegalStateException("connection lost")).when(datasets).findById(any());
+
+		assertThat(upload("people.csv", SMALL_CSV)).hasStatus(500);
+
+		assertThat(datasets.count()).isZero();
+	}
+
 	@ParameterizedTest
 	@CsvSource({ "customers.csv, 40, 14", "transactions.csv, 60, 9" })
 	void acceptsTheSampleFiles(String file, int rows, int columns) throws Exception {
@@ -162,6 +193,12 @@ class DatasetApiTest {
 	void rejectsARequestWithoutAFile() {
 		assertProblem(mvc.post().uri("/api/datasets").multipart().exchange(), 400, "INVALID_REQUEST",
 				"Required part 'file' is not present.");
+	}
+
+	@Test
+	void rejectsABodyThatIsNotAnUploadForm() {
+		assertProblem(mvc.post().uri("/api/datasets").contentType("text/csv").content(SMALL_CSV).exchange(), 400,
+				"INVALID_REQUEST", "Send the file as multipart/form-data in a part named 'file'.");
 	}
 
 	@Test
@@ -225,7 +262,7 @@ class DatasetApiTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = { "page=-1", "size=0", "size=101", "page=abc" })
+	@ValueSource(strings = { "page=-1", "size=0", "size=101", "page=abc", "page=2147483647" })
 	void rejectsInvalidPaging(String query) {
 		assertThat(mvc.get().uri("/api/datasets?" + query)).hasStatus(400)
 			.bodyJson()

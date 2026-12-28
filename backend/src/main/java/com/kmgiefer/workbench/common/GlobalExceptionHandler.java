@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 /**
@@ -36,6 +37,13 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	@ExceptionHandler
 	ProblemDetail handleNotFound(NotFoundException ex) {
 		return withCode(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage()));
+	}
+
+	/** The base class handles only the size-limit subclass; other malformed uploads would become a 500. */
+	@ExceptionHandler
+	ProblemDetail handleInvalidMultipart(MultipartException ex) {
+		return withCode(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+				"Send the file as multipart/form-data in a part named 'file'."));
 	}
 
 	@ExceptionHandler

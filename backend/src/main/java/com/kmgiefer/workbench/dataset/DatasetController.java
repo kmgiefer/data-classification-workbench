@@ -37,6 +37,9 @@ class DatasetController {
 
 	private static final String NO_NUL_MESSAGE = "must not contain null characters";
 
+	/** Keeps page * size within the int offset that Spring Data supports. */
+	private static final int MAX_PAGE = 1_000_000;
+
 	private final DatasetUploadService uploads;
 
 	private final DatasetService datasets;
@@ -56,7 +59,7 @@ class DatasetController {
 		try (InputStream content = file.getInputStream()) {
 			DatasetResponse created = uploads.upload(content, file.getSize(), file.getOriginalFilename(), name,
 					description);
-			URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+			URI location = ServletUriComponentsBuilder.fromCurrentRequestUri()
 				.path("/{id}")
 				.buildAndExpand(created.id())
 				.toUri();
@@ -65,7 +68,7 @@ class DatasetController {
 	}
 
 	@GetMapping
-	PageResponse<DatasetSummaryResponse> list(@RequestParam(defaultValue = "0") @Min(0) int page,
+	PageResponse<DatasetSummaryResponse> list(@RequestParam(defaultValue = "0") @Min(0) @Max(MAX_PAGE) int page,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
 		return datasets.list(page, size);
 	}

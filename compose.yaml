@@ -1,6 +1,8 @@
 services:
   db:
     image: postgres:17-alpine
+    # By default PostgreSQL logs the whole row when a constraint fails, sample values included.
+    command: ["postgres", "-c", "log_error_verbosity=terse"]
     environment:
       POSTGRES_DB: workbench
       POSTGRES_USER: workbench
