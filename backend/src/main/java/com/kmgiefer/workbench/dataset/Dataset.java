@@ -60,6 +60,15 @@ public class Dataset {
 		columns.add(column);
 	}
 
+	public void rename(String newName) {
+		name = newName;
+	}
+
+	/** @param newDescription blank removes the description */
+	public void describe(String newDescription) {
+		description = newDescription.isBlank() ? null : newDescription;
+	}
+
 	public Long getId() {
 		return id;
 	}

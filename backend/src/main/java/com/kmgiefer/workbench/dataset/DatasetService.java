@@ -11,6 +11,7 @@ import com.kmgiefer.workbench.common.PageResponse;
 import com.kmgiefer.workbench.dataset.DatasetRepository.ColumnCount;
 import com.kmgiefer.workbench.dataset.dto.DatasetResponse;
 import com.kmgiefer.workbench.dataset.dto.DatasetSummaryResponse;
+import com.kmgiefer.workbench.dataset.dto.DatasetUpdateRequest;
 import jakarta.persistence.EntityManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -34,8 +35,9 @@ public class DatasetService {
 		this.entityManager = entityManager;
 	}
 
-	public PageResponse<DatasetSummaryResponse> list(int page, int size) {
-		Page<Dataset> found = datasets.findAll(PageRequest.of(page, size, NEWEST_FIRST));
+	public PageResponse<DatasetSummaryResponse> list(DatasetFilter filter, int page, int size) {
+		Page<Dataset> found = datasets.findAll(filter.toSpecification(),
+				PageRequest.of(page, size, NEWEST_FIRST));
 		Map<Long, List<ColumnCount>> counts = datasets.countColumns(found.map(Dataset::getId).toList())
 			.stream()
 			.collect(Collectors.groupingBy(ColumnCount::datasetId));
@@ -55,9 +57,19 @@ public class DatasetService {
 	 */
 	@Transactional
 	public DatasetResponse create(Dataset dataset) {
-		long id = datasets.saveAndFlush(dataset).getId();
-		entityManager.clear();
-		return get(id);
+		return saveAndReadBack(dataset);
+	}
+
+	@Transactional
+	public DatasetResponse update(long id, DatasetUpdateRequest request) {
+		Dataset dataset = datasets.findById(id).orElseThrow(() -> new NotFoundException("Dataset", id));
+		if (request.name() != null) {
+			dataset.rename(request.name());
+		}
+		if (request.description() != null) {
+			dataset.describe(request.description());
+		}
+		return saveAndReadBack(dataset);
 	}
 
 	@Transactional
@@ -65,6 +77,12 @@ public class DatasetService {
 		if (datasets.deleteDataset(id) == 0) {
 			throw new NotFoundException("Dataset", id);
 		}
+	}
+
+	private DatasetResponse saveAndReadBack(Dataset dataset) {
+		long id = datasets.saveAndFlush(dataset).getId();
+		entityManager.clear();
+		return get(id);
 	}
 
 	private static DatasetSummaryResponse summarize(Dataset dataset, List<ColumnCount> counts) {

@@ -5,10 +5,11 @@ import java.util.List;
 
 import com.kmgiefer.workbench.classification.Classification;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
-public interface DatasetRepository extends JpaRepository<Dataset, Long> {
+public interface DatasetRepository extends JpaRepository<Dataset, Long>, JpaSpecificationExecutor<Dataset> {
 
 	/**
 	 * Counts columns by dataset and effective classification. The CASE must match

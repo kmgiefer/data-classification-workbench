@@ -4,13 +4,16 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URI;
 
+import com.kmgiefer.workbench.classification.Classification;
+import com.kmgiefer.workbench.common.NoNullCharacters;
 import com.kmgiefer.workbench.common.PageResponse;
 import com.kmgiefer.workbench.dataset.dto.DatasetResponse;
 import com.kmgiefer.workbench.dataset.dto.DatasetSummaryResponse;
+import com.kmgiefer.workbench.dataset.dto.DatasetUpdateRequest;
 import com.kmgiefer.workbench.ingestion.InvalidCsvException;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -18,8 +21,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -31,11 +36,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 @RestController
 @RequestMapping("/api/datasets")
 class DatasetController {
-
-	/** PostgreSQL text cannot contain NUL characters. */
-	private static final String NO_NUL = "[^\\x00]*";
-
-	private static final String NO_NUL_MESSAGE = "must not contain null characters";
 
 	/** Keeps page * size within the int offset that Spring Data supports. */
 	private static final int MAX_PAGE = 1_000_000;
@@ -51,10 +51,8 @@ class DatasetController {
 
 	@PostMapping
 	ResponseEntity<DatasetResponse> upload(@RequestPart MultipartFile file,
-			@RequestParam(required = false) @Size(max = 150) @Pattern(regexp = NO_NUL,
-					message = NO_NUL_MESSAGE) String name,
-			@RequestParam(required = false) @Size(max = 1000) @Pattern(regexp = NO_NUL,
-					message = NO_NUL_MESSAGE) String description)
+			@RequestParam(required = false) @Size(max = 150) @NoNullCharacters String name,
+			@RequestParam(required = false) @Size(max = 1000) @NoNullCharacters String description)
 			throws IOException {
 		try (InputStream content = file.getInputStream()) {
 			DatasetResponse created = uploads.upload(content, file.getSize(), file.getOriginalFilename(), name,
@@ -68,14 +66,23 @@ class DatasetController {
 	}
 
 	@GetMapping
-	PageResponse<DatasetSummaryResponse> list(@RequestParam(defaultValue = "0") @Min(0) @Max(MAX_PAGE) int page,
+	PageResponse<DatasetSummaryResponse> list(
+			@RequestParam(required = false) @Size(max = 100) @NoNullCharacters String q,
+			@RequestParam(required = false) Classification classification,
+			@RequestParam(required = false) Long tagId,
+			@RequestParam(defaultValue = "0") @Min(0) @Max(MAX_PAGE) int page,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
-		return datasets.list(page, size);
+		return datasets.list(new DatasetFilter(q, classification, tagId), page, size);
 	}
 
 	@GetMapping("/{id}")
 	DatasetResponse get(@PathVariable long id) {
 		return datasets.get(id);
+	}
+
+	@PatchMapping("/{id}")
+	DatasetResponse update(@PathVariable long id, @Valid @RequestBody DatasetUpdateRequest request) {
+		return datasets.update(id, request);
 	}
 
 	@DeleteMapping("/{id}")
