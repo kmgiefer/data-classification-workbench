@@ -16,3 +16,7 @@
 .header .facts {
   color: var(--text-muted);
 }
+
+.header button {
+  margin-top: 0.9rem;
+}

@@ -4,11 +4,32 @@
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .header h1 {
   margin: 0;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.filters label:first-child {
+  flex: 1 1 18rem;
+  max-width: 28rem;
+}
+
+.filters select {
+  max-width: 14rem;
+}
+
+.count {
+  margin: 1rem 0 0.5rem;
+  color: var(--text-muted);
 }
 
 .empty {
@@ -28,18 +49,9 @@
   margin: 0.5rem auto 0;
 }
 
-.name {
-  min-width: 12rem;
-  overflow-wrap: anywhere;
-}
-
-.badges {
+.pages {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.9rem;
-  min-width: 14rem;
-}
-
-.date {
-  white-space: nowrap;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
 }

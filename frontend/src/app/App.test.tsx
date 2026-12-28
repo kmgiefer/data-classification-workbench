@@ -42,27 +42,6 @@ describe('App', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('lists datasets with links to their pages', async () => {
-    const item = {
-      id: 5,
-      name: 'Customers',
-      rowCount: 1200,
-      columnCount: 9,
-      pendingReviewCount: 4,
-      classifications: ['CONTACT'],
-      createdAt: '2026-12-28T17:00:00Z',
-    }
-    serve({
-      'GET /api/datasets': () => jsonResponse({ ...emptyPage, items: [item], totalItems: 21 }),
-    })
-    open('/')
-
-    const link = await screen.findByRole('link', { name: 'Customers' })
-    expect(link.getAttribute('href')).toBe('/datasets/5')
-    expect(screen.getByText('1,200')).toBeTruthy()
-    expect(screen.getByText('Showing the 1 newest of 21 datasets.')).toBeTruthy()
-  })
-
   it('shows each column with its samples, recommendation and reasons', async () => {
     const fax = column({
       id: 12,

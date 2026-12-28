@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { getDataset } from '../../api/datasets'
@@ -9,11 +9,13 @@ import { formatBytes, formatCount, formatDate } from '../../components/format'
 import { useAsync } from '../../hooks/useAsync'
 import { ColumnTable } from './ColumnTable'
 import styles from './DatasetPage.module.css'
+import { DetailsDialog } from './DetailsDialog'
 import { SchemaStrip } from './SchemaStrip'
 
 export function DatasetPage() {
   const { id = '' } = useParams()
   const dataset = useAsync(useCallback((signal: AbortSignal) => getDataset(id, signal), [id]))
+  const [editing, setEditing] = useState(false)
 
   function replaceColumn(changed: DatasetColumn) {
     dataset.update((data) => ({
@@ -53,6 +55,7 @@ export function DatasetPage() {
                 `uploaded ${formatDate(dataset.data.createdAt)}`,
               ].join(', ')}
             </p>
+            <Button onClick={() => setEditing(true)}>Edit details</Button>
           </header>
           <SchemaStrip columns={dataset.data.columns} />
           <ColumnTable
@@ -60,6 +63,16 @@ export function DatasetPage() {
             rowCount={dataset.data.rowCount}
             onColumnChange={replaceColumn}
           />
+          {editing && (
+            <DetailsDialog
+              dataset={dataset.data}
+              onClose={() => setEditing(false)}
+              onSaved={(saved) => {
+                dataset.update(() => saved)
+                setEditing(false)
+              }}
+            />
+          )}
         </>
       )}
     </>

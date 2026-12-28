@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { ApiError } from '../api/client'
 
 type Result<T> =
-  | { status: 'loading' }
+  /** `previous` is the last data loaded, for callers that prefer it to an empty page. */
+  | { status: 'loading'; previous?: T }
   | { status: 'ready'; data: T }
   | { status: 'error'; error: ApiError }
 
@@ -53,7 +54,11 @@ export function useAsync<T>(load: Load<T>): Result<T> & Actions<T> {
     [],
   )
   const isCurrent = settled?.load === load && settled.attempt === attempt
-  return { ...(isCurrent ? settled.result : { status: 'loading' }), reload, update }
+  if (isCurrent) {
+    return { ...settled.result, reload, update }
+  }
+  const previous = settled?.result.status === 'ready' ? settled.result.data : undefined
+  return { status: 'loading', previous, reload, update }
 }
 
 export function toApiError(error: unknown): ApiError {

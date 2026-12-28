@@ -32,7 +32,7 @@ export async function requestWithoutBody(path: string, init?: RequestInit): Prom
   await send(path, init)
 }
 
-export function sendJson<T>(method: 'POST' | 'PUT', path: string, body: unknown): Promise<T> {
+export function sendJson<T>(method: 'POST' | 'PUT' | 'PATCH', path: string, body: unknown): Promise<T> {
   return request(path, {
     method,
     headers: { 'Content-Type': 'application/json' },
