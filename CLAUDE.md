@@ -32,10 +32,11 @@ Under `frontend/src`:
 
 - `app`: routes and page frame
 - `api`: fetch client, typed endpoints, and types that mirror the backend DTOs
-- `features`: one folder per screen or workflow (`catalog`, `upload`, `dataset-detail`)
+- `features`: one folder per screen or workflow (`catalog`, `upload`, `dataset-detail`,
+  `tags`)
 - `components`, `hooks`: shared pieces; they must not import from `features`
 
-Load data with `useAsync`. Show failures with `ErrorBanner`. Style with CSS Modules and the
+Load data with `useAsync` and save it with `useSave`. Show failures with `ErrorBanner`. Style with CSS Modules and the
 custom properties in `styles/global.css`, which support light and dark. Never use color alone to
 convey meaning.
 

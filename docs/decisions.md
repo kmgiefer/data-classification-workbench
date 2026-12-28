@@ -114,3 +114,17 @@ the last one wins.
 
 The table changes only after the save succeeds, so it never shows a decision that was not stored.
 **Cost:** a slow connection shows "Saving…" for longer than an optimistic update would.
+
+## 18. Saving tags replaces the whole set
+
+`PUT /api/columns/{id}/tags` takes the complete list of tags a column should have. One request
+covers adding, removing and clearing, and repeating it changes nothing, so there is no need for
+separate add and remove endpoints.
+**Cost:** two people editing the same column's tags at once can overwrite each other.
+
+## 19. The database decides whether a tag name is taken
+
+The service saves the tag and turns a unique-index violation into a 409 response. Checking first
+would still let two simultaneous requests both succeed. Names are unique ignoring case, so "GDPR"
+and "gdpr" cannot both exist.
+**Cost:** the service has to know the name of the index.
