@@ -93,4 +93,72 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Page not found' })).toBeTruthy()
   })
+
+  it('moves focus to the new page after following a link', async () => {
+    serve({ 'GET /api/tags': () => jsonResponse([]) })
+    open('/nowhere')
+    expect(document.activeElement).toBe(document.body)
+
+    fireEvent.click(screen.getByRole('link', { name: 'Tags' }))
+
+    expect(await screen.findByRole('heading', { name: 'Tags' })).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('main'))
+  })
+
+  it('keeps focus on the page when trying again', async () => {
+    serve({ 'GET /api/datasets/5': () => new Response('', { status: 502 }) })
+    open('/datasets/5')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+
+    expect(document.activeElement).toBe(screen.getByRole('main'))
+  })
+
+  it('deletes a dataset after a warning, then returns to the catalog', async () => {
+    const remove = vi.fn(() => new Response(null, { status: 204 }))
+    serve({
+      'GET /api/datasets/5': () => jsonResponse(dataset()),
+      'DELETE /api/datasets/5': remove,
+      'GET /api/datasets': () => jsonResponse(emptyPage),
+      'GET /api/tags': () => jsonResponse([]),
+    })
+    open('/datasets/5')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete dataset' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Delete “Customers”?' }))
+    expect(dialog.getByText(/cannot be undone/)).toBeTruthy()
+    expect(remove).not.toHaveBeenCalled()
+    fireEvent.click(dialog.getByRole('button', { name: 'Delete dataset' }))
+
+    expect(await screen.findByText('No datasets yet')).toBeTruthy()
+    expect(remove).toHaveBeenCalledOnce()
+  })
+
+  it('stays on the dataset and explains when deleting fails', async () => {
+    serve({
+      'GET /api/datasets/5': () => jsonResponse(dataset()),
+      'DELETE /api/datasets/5': () => new Response('', { status: 502 }),
+    })
+    open('/datasets/5')
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete dataset' }))
+    const dialog = within(screen.getByRole('dialog'))
+    fireEvent.click(dialog.getByRole('button', { name: 'Delete dataset' }))
+
+    expect((await dialog.findByRole('alert')).textContent).toContain('not responding')
+  })
+
+  it('survives a page that crashes, and recovers on the next page', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    serve({
+      'GET /api/datasets/5': () => jsonResponse({ ...dataset(), columns: null }),
+      'GET /api/tags': () => jsonResponse([]),
+    })
+    open('/datasets/5')
+    expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Tags' }))
+
+    expect(await screen.findByRole('heading', { name: 'Tags' })).toBeTruthy()
+  })
 })

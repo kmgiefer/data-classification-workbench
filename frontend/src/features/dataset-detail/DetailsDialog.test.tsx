@@ -11,11 +11,11 @@ it('saves only what changed', async () => {
   const onSaved = vi.fn()
   render(<DetailsDialog dataset={dataset()} onClose={vi.fn()} onSaved={onSaved} />)
   const name = screen.getByLabelText<HTMLInputElement>('Name')
-  const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Save details' })
+  const button = screen.getByRole('button', { name: 'Save details' })
   expect(name.value).toBe('Customers')
 
   fireEvent.change(name, { target: { value: ' ' } })
-  expect(button.disabled).toBe(true)
+  expect(button.ariaDisabled).toBe('true')
   fireEvent.change(name, { target: { value: 'Clients' } })
   fireEvent.click(button)
   // Typing now would be lost when the dialog closes.

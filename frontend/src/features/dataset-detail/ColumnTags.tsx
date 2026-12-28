@@ -6,6 +6,7 @@ import type { DatasetColumn } from '../../api/types'
 import { Button } from '../../components/Button'
 import { Dialog, DialogCloseButton } from '../../components/Dialog'
 import { ErrorBanner } from '../../components/ErrorBanner'
+import { RetryButton } from '../../components/RetryButton'
 import { TagChip } from '../../components/TagChip'
 import { useAsync } from '../../hooks/useAsync'
 import { useSave } from '../../hooks/useSave'
@@ -20,6 +21,7 @@ interface Props {
 
 export function ColumnTags({ column, onChange }: Props) {
   const [editing, setEditing] = useState(false)
+  const action = column.tags.length > 0 ? 'Edit tags' : 'Add tags'
 
   return (
     <div className={styles.tags}>
@@ -35,10 +37,10 @@ export function ColumnTags({ column, onChange }: Props) {
       <button
         type="button"
         className={styles.edit}
-        aria-label={`Edit tags on ${column.name}`}
+        aria-label={`${action} on ${column.name}`}
         onClick={() => setEditing(true)}
       >
-        {column.tags.length > 0 ? 'Edit tags' : 'Add tags'}
+        {action}
       </button>
       {editing && <TagDialog column={column} onChange={onChange} onClose={() => setEditing(false)} />}
     </div>
@@ -75,7 +77,7 @@ function TagDialog({ column, onChange, onClose }: Props & { onClose: () => void 
       {tags.status === 'loading' && <p role="status">Loading tags…</p>}
       {tags.status === 'error' && (
         <ErrorBanner error={tags.error}>
-          <Button onClick={tags.reload}>Try again</Button>
+          <RetryButton onRetry={tags.reload} />
         </ErrorBanner>
       )}
       {tags.status === 'ready' && (

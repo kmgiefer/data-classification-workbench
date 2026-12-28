@@ -1,4 +1,4 @@
-import { request, sendJson } from './client'
+import { request, requestWithoutBody, sendJson } from './client'
 import type { Dataset, DatasetSummary, Page } from './types'
 
 export interface DatasetQuery {
@@ -42,4 +42,8 @@ export function updateDataset(
   details: { name?: string; description?: string },
 ): Promise<Dataset> {
   return sendJson('PATCH', `/api/datasets/${id}`, details)
+}
+
+export function deleteDataset(id: number): Promise<void> {
+  return requestWithoutBody(`/api/datasets/${id}`, { method: 'DELETE' })
 }

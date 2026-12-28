@@ -20,7 +20,7 @@ interface Props {
 
 /** Every option stays available after a decision, so a mistake takes one click to correct. */
 export function ReviewControls({ column, onReviewed }: Props) {
-  // Controls are not disabled while saving, because a disabled button loses keyboard focus.
+  // Controls stay enabled while saving, because the select would lose keyboard focus.
   const { saving, error, save } = useSave()
   const { reviewStatus, finalClassification, recommendation } = column
 

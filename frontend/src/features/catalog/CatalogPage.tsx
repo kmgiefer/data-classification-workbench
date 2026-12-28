@@ -9,6 +9,7 @@ import { CLASSIFICATIONS, CLASSIFICATION_LABELS } from '../../components/classif
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { Field } from '../../components/Field'
 import { formatCount } from '../../components/format'
+import { RetryButton } from '../../components/RetryButton'
 import { useAsync } from '../../hooks/useAsync'
 import { UploadDialog } from '../upload/UploadDialog'
 import styles from './CatalogPage.module.css'
@@ -54,7 +55,13 @@ export function CatalogPage() {
       </header>
 
       <search className={styles.filters}>
-        <SearchBox key={searchBoxKey} value={q} onSearch={(text) => filters.setFilter('q', text)} />
+        <SearchBox
+          key={searchBoxKey}
+          value={q}
+          // The "Clear filters" button is gone once it has been used, so focus moves here.
+          autoFocus={searchBoxKey > 0}
+          onSearch={(text) => filters.setFilter('q', text)}
+        />
         <Field label="Classification">
           <select
             value={classification}
@@ -91,12 +98,12 @@ export function CatalogPage() {
 
       {tags.status === 'error' && datasets.status !== 'error' && (
         <ErrorBanner error={tags.error}>
-          <Button onClick={tags.reload}>Try again</Button>
+          <RetryButton onRetry={tags.reload} />
         </ErrorBanner>
       )}
       {datasets.status === 'error' && (
         <ErrorBanner error={datasets.error}>
-          <Button onClick={datasets.reload}>Try again</Button>
+          <RetryButton onRetry={datasets.reload} />
         </ErrorBanner>
       )}
       <p role="status" className={styles.count}>

@@ -114,7 +114,7 @@ describe('CatalogPage', () => {
 
     expect(await screen.findByText('Page 2 of 2')).toBeTruthy()
     expect(address()).toBe('/?page=2')
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Next' }).ariaDisabled).toBe('true')
   })
 
   it('offers a way back from a page beyond the end', async () => {
@@ -164,6 +164,7 @@ describe('CatalogPage', () => {
 
       expect(address()).toBe('/')
       expect(searchBox().value).toBe('')
+      expect(document.activeElement).toBe(searchBox())
     },
   )
 
@@ -191,7 +192,7 @@ describe('CatalogPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }))
 
     expect(screen.getByText('Page 1 of 3')).toBeTruthy()
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next' }).disabled).toBe(true)
+    expect(screen.getByRole('button', { name: 'Next' }).ariaDisabled).toBe('true')
   })
 
   it('explains when tags cannot be loaded, and can try again', async () => {

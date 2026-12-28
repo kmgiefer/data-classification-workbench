@@ -21,10 +21,10 @@ describe('UploadDialog', () => {
     fireEvent.change(screen.getByLabelText(/csv file/i, { selector: 'input[type=file]' }), {
       target: { files: [file] },
     })
-  const uploadButton = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Upload' })
+  const uploadButton = () => screen.getByRole('button', { name: 'Upload' })
 
   it('needs a file first', () => {
-    expect(uploadButton().disabled).toBe(true)
+    expect(uploadButton().ariaDisabled).toBe('true')
   })
 
   it('sends the file and its details, then reports the new dataset', async () => {
@@ -48,8 +48,8 @@ describe('UploadDialog', () => {
     choose(csv)
     fireEvent.click(uploadButton())
 
-    const busy = await screen.findByRole<HTMLButtonElement>('button', { name: 'Uploading…' })
-    expect(busy.disabled).toBe(true)
+    const busy = await screen.findByRole('button', { name: 'Uploading…' })
+    expect(busy.ariaDisabled).toBe('true')
     // fireEvent returns false when the event's default action was prevented.
     expect(fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))).toBe(false)
   })
@@ -72,7 +72,7 @@ describe('UploadDialog', () => {
     const alert = await screen.findByRole('alert')
     expect(alert.textContent).toContain('The file could not be read as CSV.')
     expect(alert.textContent).toContain('Line 3: Expected 4 columns but found 3')
-    expect(uploadButton().disabled).toBe(false)
+    expect(uploadButton().ariaDisabled).toBe(null)
     expect(onUploaded).not.toHaveBeenCalled()
   })
 
@@ -80,7 +80,7 @@ describe('UploadDialog', () => {
     choose(new File([new Uint8Array(10 * 1024 * 1024 + 1)], 'big.csv'))
 
     expect(screen.getByRole('alert').textContent).toContain('The limit is 10 MB.')
-    expect(uploadButton().disabled).toBe(true)
+    expect(uploadButton().ariaDisabled).toBe('true')
     expect(fetch).not.toHaveBeenCalled()
   })
 

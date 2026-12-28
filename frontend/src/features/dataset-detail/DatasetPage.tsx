@@ -1,11 +1,13 @@
 import { useCallback, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 
-import { getDataset } from '../../api/datasets'
+import { deleteDataset, getDataset } from '../../api/datasets'
 import type { DatasetColumn } from '../../api/types'
 import { Button } from '../../components/Button'
+import { ConfirmDeleteDialog } from '../../components/ConfirmDeleteDialog'
 import { ErrorBanner } from '../../components/ErrorBanner'
 import { formatBytes, formatCount, formatDate } from '../../components/format'
+import { RetryButton } from '../../components/RetryButton'
 import { useAsync } from '../../hooks/useAsync'
 import { ColumnTable } from './ColumnTable'
 import styles from './DatasetPage.module.css'
@@ -15,7 +17,8 @@ import { SchemaStrip } from './SchemaStrip'
 export function DatasetPage() {
   const { id = '' } = useParams()
   const dataset = useAsync(useCallback((signal: AbortSignal) => getDataset(id, signal), [id]))
-  const [editing, setEditing] = useState(false)
+  const [openDialog, setOpenDialog] = useState<'edit' | 'delete' | null>(null)
+  const navigate = useNavigate()
 
   function replaceColumn(changed: DatasetColumn) {
     dataset.update((data) => ({
@@ -32,12 +35,13 @@ export function DatasetPage() {
         // 400 means the id in the address is not a number.
         ([400, 404].includes(dataset.error.status) ? (
           <>
+            <title>Dataset not found | Data Classification Workbench</title>
             <h1>Dataset not found</h1>
             <p>It may have been deleted, or the address may be wrong.</p>
           </>
         ) : (
           <ErrorBanner error={dataset.error}>
-            <Button onClick={dataset.reload}>Try again</Button>
+            <RetryButton onRetry={dataset.reload} />
           </ErrorBanner>
         ))}
       {dataset.status === 'ready' && (
@@ -55,7 +59,10 @@ export function DatasetPage() {
                 `uploaded ${formatDate(dataset.data.createdAt)}`,
               ].join(', ')}
             </p>
-            <Button onClick={() => setEditing(true)}>Edit details</Button>
+            <div className={styles.actions}>
+              <Button onClick={() => setOpenDialog('edit')}>Edit details</Button>
+              <Button onClick={() => setOpenDialog('delete')}>Delete dataset</Button>
+            </div>
           </header>
           <SchemaStrip columns={dataset.data.columns} />
           <ColumnTable
@@ -63,17 +70,29 @@ export function DatasetPage() {
             rowCount={dataset.data.rowCount}
             onColumnChange={replaceColumn}
           />
-          {editing && (
+          {openDialog === 'edit' && (
             <DetailsDialog
               dataset={dataset.data}
-              onClose={() => setEditing(false)}
+              onClose={() => setOpenDialog(null)}
               onSaved={(saved) => {
                 // Not the columns: a review saved in the meantime may be newer than these.
                 const { name, description, updatedAt } = saved
                 dataset.update((data) => ({ ...data, name, description, updatedAt }))
-                setEditing(false)
+                setOpenDialog(null)
               }}
             />
+          )}
+          {openDialog === 'delete' && (
+            <ConfirmDeleteDialog
+              name={dataset.data.name}
+              confirmLabel="Delete dataset"
+              onDelete={() => deleteDataset(dataset.data.id)}
+              // Replaces this page, so Back does not lead to a dataset that is gone.
+              onDeleted={() => navigate('/', { replace: true })}
+              onClose={() => setOpenDialog(null)}
+            >
+              Its review decisions and tag assignments will be deleted too.
+            </ConfirmDeleteDialog>
           )}
         </>
       )}

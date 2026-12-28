@@ -50,6 +50,14 @@ describe('TagsPage', () => {
     expect(await screen.findByText('old')).toBeTruthy()
     expect(save).toHaveBeenCalledWith('PUT', '/api/tags/2', { name: 'old', color: 'RED' })
     expect(screen.getByText('On 3 columns')).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit old' }))
+  })
+
+  it('returns focus to the Edit button after cancelling', () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Edit legacy' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Edit legacy' }))
   })
 
   it('shows why a name was refused and keeps what was typed', async () => {
@@ -73,7 +81,9 @@ describe('TagsPage', () => {
     expect(save).not.toHaveBeenCalled()
     fireEvent.click(dialog.getByRole('button', { name: 'Delete tag' }))
 
-    await vi.waitFor(() => expect(screen.queryByText('legacy')).toBeNull())
+    const confirmation = await screen.findByText('Deleted “legacy”.')
+    expect(document.activeElement).toBe(confirmation)
+    expect(screen.queryByText('legacy')).toBeNull()
     expect(save).toHaveBeenCalledWith('DELETE', '/api/tags/2', undefined)
     expect(screen.queryByRole('dialog')).toBeNull()
   })

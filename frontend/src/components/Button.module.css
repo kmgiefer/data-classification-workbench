@@ -7,7 +7,7 @@
   cursor: pointer;
 }
 
-.button:disabled {
+.button[aria-disabled='true'] {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -17,7 +17,7 @@
   color: var(--on-accent);
 }
 
-.primary:hover:not(:disabled) {
+.primary:hover:not([aria-disabled='true']) {
   background: var(--accent-hover);
 }
 
@@ -27,7 +27,7 @@
   color: var(--text);
 }
 
-.secondary:hover:not(:disabled) {
+.secondary:hover:not([aria-disabled='true']) {
   background: var(--background);
 }
 

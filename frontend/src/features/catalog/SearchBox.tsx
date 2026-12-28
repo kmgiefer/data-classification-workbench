@@ -7,11 +7,12 @@ const DELAY_MS = 250
 interface Props {
   /** The search currently applied. */
   value: string
+  autoFocus: boolean
   onSearch: (text: string) => void
 }
 
 /** Searches shortly after typing stops, so each keystroke does not send a request. */
-export function SearchBox({ value, onSearch }: Props) {
+export function SearchBox({ value, autoFocus, onSearch }: Props) {
   const [text, setText] = useState(value)
   const timer = useRef<number>(undefined)
   const lastSent = useRef<string | null>(null)
@@ -49,6 +50,7 @@ export function SearchBox({ value, onSearch }: Props) {
       <input
         type="search"
         value={text}
+        autoFocus={autoFocus}
         maxLength={100}
         placeholder="Dataset, description or column name"
         onChange={(event) => type(event.target.value)}
