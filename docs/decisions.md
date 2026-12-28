@@ -128,3 +128,16 @@ The service saves the tag and turns a unique-index violation into a 409 response
 would still let two simultaneous requests both succeed. Names are unique ignoring case, so "GDPR"
 and "gdpr" cannot both exist.
 **Cost:** the service has to know the name of the index.
+
+## 20. Catalog filters live in the address
+
+Search text, filters and the page number are kept in the URL, so a view survives a refresh, the
+Back button works, and a filtered catalog can be shared as a link.
+**Cost:** the search box needs extra care to stay in step with the address while someone types.
+
+## 21. Search uses plain pattern matching
+
+Search is a case-insensitive "contains" match on dataset names, descriptions and column names.
+Classification and tag filters may match different columns of the same dataset.
+**Cost:** a "contains" match cannot use an ordinary index, so it reads every row. That is fine for
+thousands of datasets; beyond that, PostgreSQL trigram indexes would be the next step.
