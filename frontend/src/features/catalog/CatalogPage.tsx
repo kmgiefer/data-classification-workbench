@@ -27,15 +27,21 @@ export function CatalogPage() {
   )
   const tags = useAsync(listTags)
   const [uploading, setUploading] = useState(false)
+  const [searchBoxKey, setSearchBoxKey] = useState(0)
   const navigate = useNavigate()
 
   // While a new search loads, the previous results stay visible, so the page does not flicker.
-  const shown =
-    datasets.status === 'ready'
-      ? datasets.data
-      : datasets.status === 'loading'
-        ? datasets.previous
-        : undefined
+  // Previous empty results do not: their message would describe the wrong search.
+  const previous = datasets.status === 'loading' ? datasets.previous : undefined
+  const shown = datasets.status === 'ready' ? datasets.data : previous?.totalItems ? previous : undefined
+
+  const isKnownTag = tags.status === 'ready' && tags.data.some((option) => String(option.id) === tag)
+
+  function clearFilters() {
+    filters.clear()
+    // A new key gives a fresh search box, which also drops text that was typed but not sent yet.
+    setSearchBoxKey((key) => key + 1)
+  }
 
   return (
     <>
@@ -48,7 +54,7 @@ export function CatalogPage() {
       </header>
 
       <search className={styles.filters}>
-        <SearchBox value={q} onSearch={(text) => filters.setFilter('q', text)} />
+        <SearchBox key={searchBoxKey} value={q} onSearch={(text) => filters.setFilter('q', text)} />
         <Field label="Classification">
           <select
             value={classification}
@@ -69,6 +75,9 @@ export function CatalogPage() {
             onChange={(event) => filters.setFilter('tag', event.target.value)}
           >
             <option value="">Any</option>
+            {tag && !isKnownTag && (
+              <option value={tag}>{tags.status === 'ready' ? 'Unknown tag' : 'Selected tag'}</option>
+            )}
             {tags.status === 'ready' &&
               tags.data.map((option) => (
                 <option key={option.id} value={option.id}>
@@ -77,9 +86,14 @@ export function CatalogPage() {
               ))}
           </select>
         </Field>
-        {filters.isFiltered && <Button onClick={filters.clear}>Clear filters</Button>}
+        {filters.isFiltered && <Button onClick={clearFilters}>Clear filters</Button>}
       </search>
 
+      {tags.status === 'error' && datasets.status !== 'error' && (
+        <ErrorBanner error={tags.error}>
+          <Button onClick={tags.reload}>Try again</Button>
+        </ErrorBanner>
+      )}
       {datasets.status === 'error' && (
         <ErrorBanner error={datasets.error}>
           <Button onClick={datasets.reload}>Try again</Button>
@@ -93,7 +107,6 @@ export function CatalogPage() {
           results={shown}
           stale={datasets.status === 'loading'}
           isFiltered={filters.isFiltered}
-          page={page}
           onPageChange={filters.setPage}
         />
       )}
@@ -112,11 +125,13 @@ interface ResultsProps {
   results: Page<DatasetSummary>
   stale: boolean
   isFiltered: boolean
-  page: number
   onPageChange: (page: number) => void
 }
 
-function Results({ results, stale, isFiltered, page, onPageChange }: ResultsProps) {
+function Results({ results, stale, isFiltered, onPageChange }: ResultsProps) {
+  // Describes the results on screen, which may be older than the address.
+  const page = results.page + 1
+
   if (results.totalItems === 0) {
     return (
       <div className={styles.empty}>
@@ -136,7 +151,7 @@ function Results({ results, stale, isFiltered, page, onPageChange }: ResultsProp
       {(results.totalPages > 1 || page > 1) && (
         <nav className={styles.pages} aria-label="Pages">
           <Button
-            disabled={page <= 1}
+            disabled={stale || page <= 1}
             // From beyond the end, go straight to the last page that exists.
             onClick={() => onPageChange(Math.min(page - 1, results.totalPages))}
           >
@@ -145,7 +160,7 @@ function Results({ results, stale, isFiltered, page, onPageChange }: ResultsProp
           <span>
             Page {page} of {results.totalPages}
           </span>
-          <Button disabled={page >= results.totalPages} onClick={() => onPageChange(page + 1)}>
+          <Button disabled={stale || page >= results.totalPages} onClick={() => onPageChange(page + 1)}>
             Next
           </Button>
         </nav>

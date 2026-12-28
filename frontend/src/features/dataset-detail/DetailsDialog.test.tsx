@@ -4,7 +4,7 @@ import { expect, it, vi } from 'vitest'
 import { dataset, jsonResponse } from '../../test/fixtures'
 import { DetailsDialog } from './DetailsDialog'
 
-it('saves the changed name and description', async () => {
+it('saves only what changed', async () => {
   const saved = dataset({ name: 'Clients', description: 'From the CRM' })
   const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(jsonResponse(saved))
   vi.stubGlobal('fetch', fetch)
@@ -17,13 +17,12 @@ it('saves the changed name and description', async () => {
   fireEvent.change(name, { target: { value: ' ' } })
   expect(button.disabled).toBe(true)
   fireEvent.change(name, { target: { value: 'Clients' } })
-  fireEvent.change(screen.getByLabelText('Description (optional)'), { target: { value: 'From the CRM' } })
   fireEvent.click(button)
+  // Typing now would be lost when the dialog closes.
+  expect(name.readOnly).toBe(true)
 
   await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith(saved))
   expect(fetch).toHaveBeenCalledWith('/api/datasets/5', expect.objectContaining({ method: 'PATCH' }))
-  expect(JSON.parse(fetch.mock.calls[0][1]?.body as string)).toEqual({
-    name: 'Clients',
-    description: 'From the CRM',
-  })
+  // An untouched description is left out, so it cannot overwrite someone else's change.
+  expect(JSON.parse(fetch.mock.calls[0][1]?.body as string)).toEqual({ name: 'Clients' })
 })

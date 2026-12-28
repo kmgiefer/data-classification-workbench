@@ -52,6 +52,7 @@ export function TagForm({ tag, onSaved, children }: Props) {
           <input
             value={name}
             maxLength={50}
+            readOnly={saving}
             autoFocus={tag !== undefined}
             onChange={(event) => setName(event.target.value)}
           />

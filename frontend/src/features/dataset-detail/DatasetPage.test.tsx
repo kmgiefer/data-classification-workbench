@@ -21,7 +21,7 @@ describe('reviewing columns', () => {
   beforeEach(async () => {
     save.mockReset()
     vi.stubGlobal('fetch', async (path: string, init?: RequestInit) =>
-      init?.method === 'PUT'
+      init?.method
         ? save(path, JSON.parse(init.body as string))
         : jsonResponse(dataset({ columns: [email, notes] })),
     )
@@ -86,6 +86,26 @@ describe('reviewing columns', () => {
 
     expect((await screen.findByRole('alert')).textContent).toContain('not responding')
     expect(review('email').getByRole('status').textContent).toBe('Not reviewed')
+  })
+
+  it('keeps a review that finished while details were being saved', async () => {
+    let finishEdit: (response: Response) => void = () => {}
+    save.mockImplementation((path) =>
+      path === '/api/datasets/5'
+        ? new Promise((resolve) => (finishEdit = resolve))
+        : Promise.resolve(jsonResponse({ ...email, reviewStatus: 'ACCEPTED' })),
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Edit details' }))
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Clients' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Save details' }))
+    fireEvent.click(review('email').getByRole('button', { name: 'Accept' }))
+    await screen.findByText('1 of 2 reviewed')
+
+    // The server read the columns before the review was stored.
+    finishEdit(jsonResponse(dataset({ name: 'Clients', columns: [email, notes] })))
+
+    expect(await screen.findByRole('heading', { name: 'Clients' })).toBeTruthy()
+    expect(screen.getByText('1 of 2 reviewed')).toBeTruthy()
   })
 
   it('ignores more clicks while a decision is being saved', async () => {

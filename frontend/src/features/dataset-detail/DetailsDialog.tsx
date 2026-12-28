@@ -22,20 +22,31 @@ export function DetailsDialog({ dataset, onClose, onSaved }: Props) {
 
   function submit(event: SubmitEvent) {
     event.preventDefault()
-    save(() => updateDataset(dataset.id, { name, description }), onSaved)
+    // Sending an untouched field could overwrite a change someone else made to it.
+    const changes = {
+      name: name === dataset.name ? undefined : name,
+      description: description === (dataset.description ?? '') ? undefined : description,
+    }
+    save(() => updateDataset(dataset.id, changes), onSaved)
   }
 
   return (
     <Dialog title="Edit details" busy={saving} onClose={onClose}>
       <form className={styles.form} onSubmit={submit}>
         <Field label="Name">
-          <input value={name} maxLength={150} onChange={(event) => setName(event.target.value)} />
+          <input
+            value={name}
+            maxLength={150}
+            readOnly={saving}
+            onChange={(event) => setName(event.target.value)}
+          />
         </Field>
         <Field label="Description (optional)">
           <textarea
             value={description}
             maxLength={1000}
             rows={4}
+            readOnly={saving}
             onChange={(event) => setDescription(event.target.value)}
           />
         </Field>

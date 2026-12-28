@@ -36,9 +36,10 @@ export function uploadDataset(upload: {
   return request('/api/datasets', { method: 'POST', body: form })
 }
 
+/** Changes only the details that are given. */
 export function updateDataset(
   id: number,
-  details: { name: string; description: string },
+  details: { name?: string; description?: string },
 ): Promise<Dataset> {
   return sendJson('PATCH', `/api/datasets/${id}`, details)
 }

@@ -68,7 +68,9 @@ export function DatasetPage() {
               dataset={dataset.data}
               onClose={() => setEditing(false)}
               onSaved={(saved) => {
-                dataset.update(() => saved)
+                // Not the columns: a review saved in the meantime may be newer than these.
+                const { name, description, updatedAt } = saved
+                dataset.update((data) => ({ ...data, name, description, updatedAt }))
                 setEditing(false)
               }}
             />

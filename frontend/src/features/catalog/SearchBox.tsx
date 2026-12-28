@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { Field } from '../../components/Field'
 
@@ -13,28 +13,34 @@ interface Props {
 /** Searches shortly after typing stops, so each keystroke does not send a request. */
 export function SearchBox({ value, onSearch }: Props) {
   const [text, setText] = useState(value)
-  const [applied, setApplied] = useState(value)
-  const [sent, setSent] = useState<string | null>(null)
   const timer = useRef<number>(undefined)
+  const lastSent = useRef<string | null>(null)
 
-  useEffect(() => () => window.clearTimeout(timer.current), [])
+  // The delayed search must use the newest callback. The one from when the key was pressed would
+  // undo any filter chosen since.
+  const latestOnSearch = useRef(onSearch)
+  useLayoutEffect(() => {
+    latestOnSearch.current = onSearch
+  }, [onSearch])
 
-  // Follow changes made elsewhere, such as "Clear filters", but not the echo of our own search:
-  // the person may have typed more since it was sent.
-  if (value !== applied) {
-    setApplied(value)
-    setSent(null)
-    if (value !== sent) {
+  // Follow a change made elsewhere, dropping any search still waiting. Our own search coming back
+  // is not such a change: the person may have typed more since it was sent.
+  useEffect(() => {
+    if (value !== lastSent.current) {
+      window.clearTimeout(timer.current)
       setText(value)
     }
-  }
+    lastSent.current = null
+  }, [value])
+
+  useEffect(() => () => window.clearTimeout(timer.current), [])
 
   function type(next: string) {
     setText(next)
     window.clearTimeout(timer.current)
     timer.current = window.setTimeout(() => {
-      setSent(next.trim())
-      onSearch(next.trim())
+      lastSent.current = next.trim()
+      latestOnSearch.current(next.trim())
     }, DELAY_MS)
   }
 
