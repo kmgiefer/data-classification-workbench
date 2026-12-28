@@ -1,0 +1,51 @@
+.name {
+  min-width: 10rem;
+  max-width: 16rem;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.missing {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  min-width: 14rem;
+  max-width: 30rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.samples li {
+  max-width: 14rem;
+  padding: 0.1rem 0.4rem;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--background);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recommendation {
+  min-width: 17rem;
+}
+
+.reasons {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  list-style: none;
+}

@@ -1,0 +1,45 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.empty {
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0;
+}
+
+.empty p {
+  max-width: 48ch;
+  margin: 0.5rem auto 0;
+}
+
+.name {
+  min-width: 12rem;
+  overflow-wrap: anywhere;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.9rem;
+  min-width: 14rem;
+}
+
+.date {
+  white-space: nowrap;
+}

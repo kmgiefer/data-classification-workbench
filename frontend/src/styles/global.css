@@ -1,0 +1,111 @@
+:root {
+  color-scheme: light dark;
+
+  --background: light-dark(#eef2f4, #101820);
+  --surface: light-dark(#ffffff, #18232d);
+  --border: light-dark(#d5dde2, #2c3a46);
+  --border-strong: light-dark(#84939e, #6b7d8b);
+  --text: light-dark(#17242f, #e4ebf0);
+  --text-muted: light-dark(#51616d, #9fb0bc);
+  --bar: #17324d;
+  --accent: light-dark(#1d5c96, #7db8ee);
+  --accent-hover: light-dark(#154873, #a0ccf4);
+  --on-accent: light-dark(#ffffff, #0d1a26);
+  --danger: light-dark(#b3261e, #f2a29b);
+  --danger-surface: light-dark(#fbeceb, #3b1f1f);
+
+  --radius: 6px;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+/* One place decides each classification's color. Text always names it as well. */
+[data-classification='PERSONAL'] {
+  --classification: light-dark(#b83280, #ee8fc0);
+}
+[data-classification='CONTACT'] {
+  --classification: light-dark(#2b6cb8, #7fb0f2);
+}
+[data-classification='FINANCIAL'] {
+  --classification: light-dark(#2f7d4f, #7cc79a);
+}
+[data-classification='GEOGRAPHIC'] {
+  --classification: light-dark(#b8720a, #e5b366);
+}
+[data-classification='ORGANIZATIONAL'] {
+  --classification: light-dark(#6a4fc0, #b3a1f2);
+}
+[data-classification='GENERAL'] {
+  --classification: light-dark(#8896a1, #7a8a96);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+thead th {
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+tbody tr {
+  border-top: 1px solid var(--border);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

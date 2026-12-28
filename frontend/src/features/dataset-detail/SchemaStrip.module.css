@@ -1,0 +1,23 @@
+.strip {
+  margin-bottom: 1.5rem;
+}
+
+.bands {
+  display: flex;
+  gap: 2px;
+  height: 2.25rem;
+}
+
+.bands span {
+  flex: 1;
+  background: var(--classification, var(--border));
+}
+
+.strip ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}

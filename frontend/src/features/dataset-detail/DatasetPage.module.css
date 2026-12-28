@@ -1,0 +1,18 @@
+.header {
+  margin: 1rem 0 1.5rem;
+}
+
+.header h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.header p {
+  max-width: 70ch;
+  margin: 0.4rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.header .facts {
+  color: var(--text-muted);
+}
