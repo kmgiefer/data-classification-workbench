@@ -1,11 +1,14 @@
 # Data Classification Workbench
 
-A simplified data catalog that ingests CSV files, discovers their schema, and recommends a
-classification for each column, for a person to review and tag.
+[![CI](https://github.com/kmgiefer/data-classification-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/kmgiefer/data-classification-workbench/actions/workflows/ci.yml)
 
-> In development. All main features work. Fuller documentation comes next.
+A small data catalog. Upload a CSV file, and it works out each column's type, recommends a
+classification such as Personal or Financial, and explains why. A person then accepts, rejects or
+changes each recommendation, and can tag the column.
 
-**Stack:** Java 21, Spring Boot, PostgreSQL, React, TypeScript, Docker
+![A dataset page listing columns with sample values, recommended classifications, reasons and review buttons](docs/images/dataset.png)
+
+**Stack:** Java 21, Spring Boot 4, PostgreSQL 17, React 19, TypeScript, Docker Compose
 
 ## Run it
 
@@ -15,12 +18,57 @@ Requires only Docker:
 docker compose up --build --wait
 ```
 
-Open <http://localhost:3000> and upload `samples/customers.csv`. The first build takes a few minutes.
-
-All sample data is synthetic. `samples/malformed.csv` shows how a bad file is reported.
+Open <http://localhost:3000>. The first build takes a few minutes.
 
 `docker compose down` stops the app and keeps your data. Ports can be changed in `.env`; see
 `.env.example`. There is no login, so the app accepts connections from this computer only.
+
+## Try it
+
+All sample files are synthetic.
+
+1. **Upload `samples/transactions.csv`.** The column named `reference` is flagged as Financial, because
+   its values are payment card numbers. The name alone gives no hint.
+2. **Find the mistake.** `order_state` is recommended as Geographic, because its name contains
+   "state". Rules get things wrong, so change it to General.
+3. **Upload `samples/customers.csv`,** then search the catalog for `zip_code`. ZIP codes are kept as
+   text, so a leading zero is never lost.
+4. **Upload `samples/malformed.csv`.** It is refused, with the number of each bad line, and nothing is
+   stored.
+
+![The catalog, with a search box, classification and tag filters, and two datasets](docs/images/catalog.png)
+
+## How it works
+
+One Spring Boot application, one PostgreSQL database and one React app, with nginx in front.
+[docs/architecture.md](docs/architecture.md) covers the structure, data model, API and limits.
+
+The [decision log](docs/decisions.md) records what each choice costs as well as why it was made. A
+good place to start:
+
+- [The database enforces review state](docs/decisions.md#5-the-database-enforces-review-state), so a
+  bug cannot store a contradictory decision.
+- [A malformed row rejects the whole file](docs/decisions.md#7-a-malformed-row-rejects-the-whole-file),
+  because skipping rows would make the catalog quietly wrong.
+- [Classification uses fixed rules, not a model](docs/decisions.md#9-classification-uses-fixed-rules-not-a-model),
+  so every recommendation can be explained.
+- [Upload is synchronous](docs/decisions.md#12-upload-is-synchronous-and-parsing-stays-outside-the-transaction),
+  and parsing never holds a database connection.
+- [Raw data is kept off disk and out of logs](docs/decisions.md#13-raw-data-is-kept-off-disk-and-out-of-logs).
+
+## Limits
+
+This is a demonstration, not a product. It leaves out:
+
+- **Login and permissions.** Do not put it on a public address.
+- **Masking.** Up to 5 sample values per column are stored and shown as they are, so do not upload
+  real personal data.
+- **History.** A new review decision replaces the old one.
+- **Large files.** The limit is 10 MB and 200 columns.
+- **Other languages and regions.** The rules know English names and mostly US formats.
+
+With more time, I would add login and an audit history first, since a real catalog needs to know who
+decided what.
 
 ## Develop
 
@@ -59,6 +107,15 @@ npm run build
 ```
 
 With the app running in Docker, `scripts/smoke-test.sh` checks it from the outside. It leaves one
-dataset in the catalog.
+dataset in the catalog. CI runs all of these on every pull request.
 
-See the [decision log](docs/decisions.md) for the reasoning behind the main choices.
+## How it was built
+
+I built this with [Claude Code](https://claude.com/claude-code), working from a plan I approved
+first. Each milestone was one pull request, with its own tests, that I reviewed before merging. The
+[merged pull requests](https://github.com/kmgiefer/data-classification-workbench/pulls?q=is%3Apr+is%3Amerged)
+show each step, and [CLAUDE.md](CLAUDE.md) holds the project rules the assistant followed.
+
+## License
+
+[MIT](LICENSE)

@@ -6,7 +6,7 @@ Each entry records what was chosen, why, and what it costs.
 
 One deployable application, with packages named after features and layers kept inside them.
 A change to one feature stays in one place, and there is no network between modules.
-**Cost:** boundaries rely on review, since the compiler does not enforce them.
+**Cost:** the compiler does not enforce the boundaries, so a test has to (see 26).
 
 ## 2. Flyway owns the schema
 
@@ -90,7 +90,7 @@ values included.
 
 ## 14. No data-fetching or state library in the frontend
 
-There are three screens, and none of them share server data. One `useAsync` hook covers loading,
+There are three screens, and they share almost no server data. One `useAsync` hook covers loading,
 errors, retries and out-of-date responses, and it is short enough to read in full.
 **Cost:** nothing is cached, so returning to a page loads it again. With more screens, a library
 such as TanStack Query would be worth adding.
