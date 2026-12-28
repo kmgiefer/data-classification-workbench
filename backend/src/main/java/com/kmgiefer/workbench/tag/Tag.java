@@ -28,6 +28,11 @@ public class Tag {
 		this.color = color;
 	}
 
+	public void change(String newName, TagColor newColor) {
+		name = newName;
+		color = newColor;
+	}
+
 	public Long getId() {
 		return id;
 	}

@@ -48,6 +48,11 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@ExceptionHandler
+	ProblemDetail handleConflict(ConflictException ex) {
+		return withCode(ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage()));
+	}
+
+	@ExceptionHandler
 	ProblemDetail handleInvalidRequest(InvalidRequestException ex) {
 		return withCode(withProblems(ProblemDetail.forStatus(HttpStatus.BAD_REQUEST),
 				List.of(new FieldProblem(ex.field(), ex.getMessage()))));
