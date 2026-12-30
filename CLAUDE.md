@@ -7,6 +7,8 @@ column by rule, then review and tag columns. Modular monolith: Spring Boot, Post
 
 - Run everything in Docker: `docker compose up --build --wait` (port 3000), then check it with
   `scripts/smoke-test.sh`
+- Browser test, with the Docker stack running: `cd frontend && npm run test:browser` (needs Chrome;
+  `BASE_URL` changes the address)
 - Start the database: `docker compose up -d --wait db` (host port 5433)
 - Run the backend: `cd backend && ./mvnw spring-boot:run` (port 8080)
 - Test the backend: `cd backend && ./mvnw verify` (needs Docker running)
@@ -60,6 +62,8 @@ convey meaning. Every action must leave keyboard focus somewhere useful.
 
 - Write type inference and classification rules test-first, using parameterized tests.
 - Test persistence and APIs against PostgreSQL through `TestcontainersConfiguration`, not H2.
+- Find elements by role and label in `frontend/e2e`. Keep it to the main workflow; test details in
+  component or API tests.
 - Every behavior change ships with a test in the same branch.
 
 ## Workflow
