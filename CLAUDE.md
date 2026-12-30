@@ -52,6 +52,9 @@ convey meaning. Every action must leave keyboard focus somewhere useful.
 - Use constructor injection. No Lombok.
 - Never log or persist raw CSV rows. Up to 5 sample values per column are stored; do not log them.
 - Sample data in the repo must be synthetic.
+- There is no login: keep the app reachable from this computer only, and keep `LocalRequestFilter` in
+  front of every endpoint.
+- Pin GitHub Actions to a commit, with the version in a comment.
 
 ## Testing
 

@@ -53,6 +53,11 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 	}
 
 	@ExceptionHandler
+	ProblemDetail handleForbidden(ForbiddenException ex) {
+		return withCode(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage()));
+	}
+
+	@ExceptionHandler
 	ProblemDetail handleInvalidRequest(InvalidRequestException ex) {
 		return withCode(withProblems(ProblemDetail.forStatus(HttpStatus.BAD_REQUEST),
 				List.of(new FieldProblem(ex.field(), ex.getMessage()))));

@@ -23,6 +23,10 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/workbench
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-workbench}
+      # Only nginx can reach this. The port is not published.
+      SERVER_ADDRESS: 0.0.0.0
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     depends_on:
       db:
         condition: service_healthy
@@ -37,6 +41,8 @@ services:
     build: frontend
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:8080"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     depends_on:
       backend:
         condition: service_healthy

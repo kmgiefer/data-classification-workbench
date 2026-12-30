@@ -31,6 +31,11 @@ check "uploads and classifies a file" 201 '"classification":"CONTACT"' \
 check "finds it by column name" 200 '"name":"customers"' "$base/api/datasets?q=zip_code"
 check "explains a malformed file" 422 '"line":3' -F "file=@$samples/malformed.csv" "$base/api/datasets"
 
+check "cannot be shown in a frame" 200 "frame-ancestors 'none'" -i "$base/"
+check "refuses other host names" 403 '"code":"FORBIDDEN"' -H "Host: example.com" "$base/api/datasets"
+check "refuses uploads from other websites" 403 '"code":"FORBIDDEN"' -H "Sec-Fetch-Site: cross-site" \
+    -F "file=@$samples/customers.csv" "$base/api/datasets"
+
 # The backend refuses the first of these, and nginx the second.
 for megabytes in 11 13; do
     dd if=/dev/zero bs=1048576 count="$megabytes" 2>/dev/null |
