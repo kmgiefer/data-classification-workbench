@@ -173,3 +173,12 @@ Both are now 5, because an error that can be retried is better than a page that 
 `ArchitectureTest` reads the import lines and fails if, for example, the rule engine starts using
 Spring. A library such as ArchUnit does this more thoroughly, but the rules here fit in one file.
 **Cost:** it sees imports only, not a class written out by its full name.
+
+## 27. The app refuses requests from other websites
+
+There is no login, so being able to reach the app is enough to use it. It listens on this computer
+only, but a website open in the same browser could still send it an upload, or read its data by
+pointing a domain name at it (DNS rebinding). One filter in the backend refuses unknown host names,
+and changes that the browser marks as coming from another site.
+**Cost:** running it under another name means changing `workbench.allowed-hosts`. This protects a
+local demo. It does not replace a login.

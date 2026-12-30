@@ -60,7 +60,8 @@ good place to start:
 
 This is a demonstration, not a product. It leaves out:
 
-- **Login and permissions.** Do not put it on a public address.
+- **Login and permissions.** Do not put it on a public address. [SECURITY.md](SECURITY.md) explains
+  what is protected.
 - **Masking.** Up to 5 sample values per column are stored and shown as they are, so do not upload
   real personal data.
 - **History.** A new review decision replaces the old one.
