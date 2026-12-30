@@ -6,6 +6,8 @@ A small data catalog. Upload a CSV file, and it works out each column's type, re
 classification such as Personal or Financial, and explains why. A person then accepts, rejects or
 changes each recommendation, and can tag the column.
 
+<!-- Recording goes here: edit this file on GitHub and drag the video in. -->
+
 ![A dataset page listing columns with sample values, recommended classifications, reasons and review buttons](docs/images/dataset.png)
 
 **Stack:** Java 21, Spring Boot 4, PostgreSQL 17, React 19, TypeScript, Docker Compose
@@ -120,9 +122,14 @@ CI runs all of these on every pull request.
 ## How it was built
 
 I built this with [Claude Code](https://claude.com/claude-code), working from a plan I approved
-first. Each milestone was one pull request, with its own tests, that I reviewed before merging. The
-[merged pull requests](https://github.com/kmgiefer/data-classification-workbench/pulls?q=is%3Apr+is%3Amerged)
-show each step, and [CLAUDE.md](CLAUDE.md) holds the project rules the assistant followed.
+first. It was built in small steps, each with its own tests, and I reviewed each one before merging
+it. The [commit history](https://github.com/kmgiefer/data-classification-workbench/commits/main)
+shows those steps from the first scaffold on. The first twelve were pull requests in a private
+repository, and later ones are
+[in this one](https://github.com/kmgiefer/data-classification-workbench/pulls?q=is%3Apr+is%3Amerged).
+
+[CLAUDE.md](CLAUDE.md) holds the project rules the assistant followed, and
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem.
 
 ## License
 
