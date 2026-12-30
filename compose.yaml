@@ -1,3 +1,6 @@
+# Fixed, so that the data volume is found again if the folder is renamed.
+name: data-classification-workbench
+
 services:
   db:
     image: postgres:17-alpine
