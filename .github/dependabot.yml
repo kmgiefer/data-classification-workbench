@@ -19,6 +19,7 @@ updates:
   - package-ecosystem: docker
     directories: [/backend, /frontend]
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups:
       images: { patterns: ["*"] }
     ignore:
@@ -29,6 +30,7 @@ updates:
   - package-ecosystem: docker-compose
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     ignore:
       # A new major version cannot read the existing data volume.
       - dependency-name: postgres
@@ -37,5 +39,6 @@ updates:
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
+    cooldown: { default-days: 7 }
     groups:
       actions: { patterns: ["*"] }

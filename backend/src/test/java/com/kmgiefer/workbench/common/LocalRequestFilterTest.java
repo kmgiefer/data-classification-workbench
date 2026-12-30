@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.kmgiefer.workbench.TestcontainersConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -53,6 +54,19 @@ class LocalRequestFilterTest {
 	@ValueSource(strings = { "same-origin", "none" })
 	void acceptsChangesFromTheAppItself(String site) {
 		assertThat(createTag(site)).hasStatus(HttpStatus.CREATED);
+	}
+
+	/** Safari before 16.4 sends Origin but not Sec-Fetch-Site. "null" comes from sandboxed pages. */
+	@ParameterizedTest
+	@CsvSource({ "http://localhost:3000, 201", "https://evil.example, 403", "http://localhost:4000, 403",
+			"'null', 403" })
+	void checksTheOriginInOlderBrowsers(String origin, int status) {
+		assertThat(mvc.post()
+			.uri("/api/tags")
+			.header("Host", "localhost:3000")
+			.header("Origin", origin)
+			.contentType(MediaType.APPLICATION_JSON)
+			.content("{\"name\":\"filter-test\",\"color\":\"BLUE\"}")).hasStatus(status);
 	}
 
 	@Test

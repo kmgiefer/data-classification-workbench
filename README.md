@@ -12,7 +12,7 @@ changes each recommendation, and can tag the column.
 
 ## Run it
 
-Requires only Docker:
+Requires only Docker (on Linux, Engine 28 or later):
 
 ```sh
 docker compose up --build --wait

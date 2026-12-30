@@ -5,7 +5,8 @@ export default defineConfig({
   plugins: [react()],
   server: {
     // Same-origin requests in development, as in production behind nginx.
-    proxy: { '/api': 'http://127.0.0.1:8080' },
+    // Keeping the original host name lets the backend check it.
+    proxy: { '/api': { target: 'http://127.0.0.1:8080', changeOrigin: false } },
   },
   test: {
     environment: 'jsdom',

@@ -49,10 +49,17 @@ class LocalRequestFilter extends OncePerRequestFilter {
 		}
 	}
 
-	/** Browsers always send this header to local addresses, and pages cannot change it. */
+	/**
+	 * Browsers set both headers themselves, so a page cannot fake them. Older ones send only Origin.
+	 * Tools such as curl send neither, and are not a way for a website to get in.
+	 */
 	private static boolean isFromAnotherSite(HttpServletRequest request) {
 		String site = request.getHeader("Sec-Fetch-Site");
-		return site != null && OTHER_SITES.contains(site);
+		if (site != null) {
+			return OTHER_SITES.contains(site);
+		}
+		String origin = request.getHeader("Origin");
+		return origin != null && !origin.endsWith("://" + request.getHeader("Host"));
 	}
 
 	/** Exceptions thrown in a filter do not reach the exception handler, so this passes one on. */

@@ -12,7 +12,9 @@ Only the latest version on `main` is supported.
 This is a demonstration that runs on one computer. It has no login, so anyone who can reach it can
 read and change everything in it.
 
-- It accepts connections from the computer it runs on only. Do not publish its ports or host it.
+- It accepts connections from the computer it runs on only. Do not publish its ports or host it. On
+  Linux this needs Docker Engine 28 or later, because older versions can expose local ports to the
+  network.
 - It refuses unknown host names, and changes sent by other websites.
 - It stores up to 5 sample values per column, unmasked. Do not upload real personal data.
 - Uploaded files are not kept, and their contents are not written to the logs.
