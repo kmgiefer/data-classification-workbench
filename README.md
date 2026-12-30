@@ -108,7 +108,14 @@ npm run build
 ```
 
 With the app running in Docker, `scripts/smoke-test.sh` checks it from the outside. It leaves one
-dataset in the catalog. CI runs all of these on every pull request.
+dataset in the catalog. A browser test follows the main workflow, and needs Chrome:
+
+```sh
+cd frontend
+npm run test:browser
+```
+
+CI runs all of these on every pull request.
 
 ## How it was built
 

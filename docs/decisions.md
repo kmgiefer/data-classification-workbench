@@ -182,3 +182,10 @@ pointing a domain name at it (DNS rebinding). One filter in the backend refuses 
 and changes that the browser marks as coming from another site.
 **Cost:** running it under another name means changing `workbench.allowed-hosts`. This protects a
 local demo. It does not replace a login.
+
+## 28. One browser test covers the main workflow
+
+Component and API tests each check one side, so neither would notice if the two stopped fitting
+together. One Playwright test follows a person's path in Chrome: upload, correct a recommendation,
+tag, reload, search and delete. It finds everything by visible label or role.
+**Cost:** it needs the whole app running, and a reworded button breaks it.

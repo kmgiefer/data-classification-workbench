@@ -160,9 +160,10 @@ rely on, and a `detail` message, which people can read.
 | Integration | The API and database constraints, on a real PostgreSQL |
 | Component | Upload, review, tagging, search, focus and error handling in the React app |
 | Smoke | The packaged app, through nginx |
+| Browser | The main workflow in Chrome, from upload to delete |
 
-There is no automated browser suite. The main workflow was checked in Chrome during
-development, with scripts that are not part of this repository.
+There is only one browser test, because these are the slowest to run and the hardest to keep
+reliable. Details are covered at the other levels.
 
 ## If it had to grow
 
