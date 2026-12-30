@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.kmgiefer</groupId>
 	<artifactId>workbench</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>1.0.0</version>
 	<name>workbench</name>
 	<description>Data classification workbench API</description>
 
